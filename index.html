@@ -4457,6 +4457,16 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
   #app :is(.skin-toggle button,.capital-range button,.entry-more-toggle,.entry-aside-tools .text-command,.back-home,.month-cap .text-command,.overview-module .text-command){min-height:44px}
   #app details>summary{display:flex;align-items:center;min-height:44px}
 }
+/* 提示框不再用左边一条色条：整框一层淡色底，颜色说明是提醒、警告还是好消息。 */
+#app :is(.review-rule-signal,.entry-calm-card,.entry-fx-result,.server-admin-invite-result,.server-sync-note,.server-migration-warning,.quick-action-explain){
+  border:1px solid color-mix(in srgb,var(--tint,var(--accent)) 22%,transparent)!important;
+  border-radius:12px!important;
+  background:color-mix(in srgb,var(--tint,var(--accent)) 8%,var(--panel))!important;
+  padding:12px 14px;
+}
+#app .review-rule-signal{--tint:var(--accent-2)}
+#app .review-rule-signal.danger,#app .entry-calm-card{--tint:var(--red)}
+#app .review-rule-signal.good,#app .server-admin-invite-result{--tint:var(--green)}
 /* ===== 记一笔：一列表单 + 右侧说明。一行一件事，标签都在输入框上方，所以不会再对不齐。 ===== */
 .entry-page-head{align-items:center;padding:22px 28px 16px}
 .entry-page-head h2{margin:0}
