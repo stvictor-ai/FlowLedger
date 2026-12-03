@@ -1,4 +1,4 @@
-const CACHE_NAME = 'touji-v2026-12-01-1';
+const CACHE_NAME = 'touji-v2026-12-03-1';
 
 const APP_ASSETS = [
   './js/entry-engine.js',
