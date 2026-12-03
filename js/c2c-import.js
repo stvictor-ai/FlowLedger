@@ -57,10 +57,40 @@
   function parseMoment(block) {
     // 时间里的冒号常被 OCR 读成「:.」「.:」「;」或「.」（「21:.05」「21;05」）：两位数之间夹的这几个符号都当冒号。
     const m = block.match(/(20\d{2})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})\s*日?\s*(\d{1,2})\s*[:：;；.]{1,2}\s*(\d{2})/)
+    if (m) {
+      const [month, day, hour, minute] = [m[2], m[3], m[4], m[5]].map(Number)
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && hour <= 23 && minute <= 59) {
+        return { date: `${m[1]}-${pad(month)}-${pad(day)}`, time: `${pad(hour)}:${pad(minute)}` }
+      }
+    }
+    return repairMoment(block)
+  }
+
+  // 小字截图里，日期中间的斜杠常被认成 7 或 1：「2026/12/03」读成「2026712703」「2026/12/703」「2026/12103」。
+  // 把年份和时间之间的数字取出来，多出来的 7 和 1 当成斜杠去掉，只剩一种合法的月日才采用，并标出来请人核对。
+  function repairMoment(block) {
+    const m = block.match(/(20\d{2})([\/\-.年月日\d]{3,9}?)\s+(\d{1,2})\s*[:：;；.]{1,2}\s*(\d{2})(?!\d)/)
     if (!m) return null
-    const [month, day, hour, minute] = [m[2], m[3], m[4], m[5]].map(Number)
-    if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) return null
-    return { date: `${m[1]}-${pad(month)}-${pad(day)}`, time: `${pad(hour)}:${pad(minute)}` }
+    const [hour, minute] = [Number(m[3]), Number(m[4])]
+    if (hour > 23 || minute > 59) return null
+    const digits = m[2].replace(/\D/g, '')
+    const extra = digits.length - 4
+    if (extra < 0 || extra > 2) return null
+    const found = new Set()
+    const tryDrop = drop => {
+      if (drop.some(i => !'17'.includes(digits[i]))) return
+      const kept = [...digits].filter((_, i) => !drop.includes(i)).join('')
+      const month = Number(kept.slice(0, 2))
+      const day = Number(kept.slice(2))
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) found.add(`${pad(month)}-${pad(day)}`)
+    }
+    if (extra === 0) tryDrop([])
+    for (let i = 0; i < digits.length && extra >= 1; i++) {
+      if (extra === 1) tryDrop([i])
+      else for (let j = i + 1; j < digits.length; j++) tryDrop([i, j])
+    }
+    if (found.size !== 1) return null
+    return { date: `${m[1]}-${[...found][0]}`, time: `${pad(hour)}:${pad(minute)}`, repaired: true }
   }
 
   function parseCounterparty(rest) {
@@ -77,7 +107,11 @@
   function parseBlock(side, coin, block) {
     const order = { side, coin, date: '', time: '', price: 0, quantity: 0, total: 0, fiat: 'CNY', counterparty: '', status: 'unknown', issues: [] }
     const moment = parseMoment(block)
-    if (moment) Object.assign(order, moment)
+    if (moment) {
+      order.date = moment.date
+      order.time = moment.time
+      if (moment.repaired) order.issues.push('date-corrected')
+    }
 
     if (CANCELLED.test(block)) order.status = 'cancelled'
     else if (DONE.test(block)) order.status = 'done'
@@ -88,7 +122,10 @@
       order.price = parseNumber(price[1])
       order.fiat = price[2].toUpperCase()
     }
-    const quantity = block.match(/数量[\s:：]*([\d.,]+)\s*([A-Za-z]{2,6})/)
+    // 「数量」的第二个字在小字里常被认错（数虽、数是、效量），认这个位置上的任何字；
+    // 实在没有标签，就取跟着币种单位的那个数。
+    const quantity = block.match(/[数效][量虽吊唱是遇晶呈里重][\s:：]*([\d.,]+)\s*([A-Za-z]{2,6})/) ||
+      block.match(new RegExp(`(?:^|\\s)([\\d.,]+)\\s*(${coin})(?![A-Za-z])`, 'i'))
     if (quantity) order.quantity = parseNumber(quantity[1])
 
     // 金额：块里另一个「数字 + 法币」，不是价格那个。
@@ -152,6 +189,20 @@
       if (order.fiat !== 'CNY') order.issues.push('not-cny')
       orders.push(order)
     })
+
+    // 年份读错（2026 认成 2020）：和这批订单里最常见的年份差一年以上的，改成那个年份。
+    // 只差一年的不动，跨年的截图里 12 月和 1 月本来就会挨着。
+    const years = new Map()
+    orders.forEach(o => years.set(o.date.slice(0, 4), (years.get(o.date.slice(0, 4)) || 0) + 1))
+    const [usual, count] = [...years.entries()].sort((a, b) => b[1] - a[1])[0] || []
+    if (usual && count >= 2) {
+      orders.forEach(o => {
+        if (Math.abs(Number(o.date.slice(0, 4)) - Number(usual)) > 1) {
+          o.date = usual + o.date.slice(4)
+          if (!o.issues.includes('date-corrected')) o.issues.push('date-corrected')
+        }
+      })
+    }
 
     // 多张截图会有重叠（上一张的最后一笔是下一张的第一笔），同一笔只留一次。
     const seen = new Set()

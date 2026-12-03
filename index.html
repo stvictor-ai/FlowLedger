@@ -8052,7 +8052,7 @@ setup(){
   function closeC2C(){if(c2c.busy)return;c2c.images.forEach(img=>URL.revokeObjectURL(img.url));c2c.images=[];c2c.open=false;c2c.text='';c2c.rows=[];c2c.error='';c2c.incomplete=0;c2c.dragging=false}
   function c2cRelabel(row){
     const o=row.order
-    const fixed=o.issues.includes('price-corrected')||o.issues.includes('quantity-corrected')?' · 已补上漏掉的小数点，请核对':''
+    const fixed=[o.issues.includes('price-corrected')||o.issues.includes('quantity-corrected')?' · 已补上漏掉的小数点，请核对':'',o.issues.includes('date-corrected')?' · 日期是从读错的字里修出来的，请核对':''].join('')
     row.blocked=true;row.tone='bad'
     if(o.status==='cancelled')row.label='已取消的订单，不导入'
     else if(o.status==='pending')row.label='订单还没完成，不导入'
@@ -8101,6 +8101,31 @@ setup(){
     URL.revokeObjectURL(img.url)
     c2c.images=c2c.images.filter(x=>x!==img)
   }
+  // 识别前先整理截图：小于 2000px 宽的放大（最多 3 倍），转黑白，深色模式先反相。
+  // 在 Mac 上截的手机镜像窗口只有 600 多像素宽，日期那行灰字十几像素高，不放大基本读不出数字。
+  async function c2cPrepare(file){
+    try{
+      const bmp=await createImageBitmap(file)
+      const scale=Math.min(3,Math.max(1,2000/bmp.width))
+      const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale)
+      if(w*h>36e6){bmp.close?.();return file}
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
+      const g=canvas.getContext('2d',{willReadFrequently:true})
+      g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(bmp,0,0,w,h);bmp.close?.()
+      const img=g.getImageData(0,0,w,h),p=img.data
+      let sum=0
+      for(let i=0;i<p.length;i+=16)sum+=.299*p[i]+.587*p[i+1]+.114*p[i+2]
+      const dark=sum/(p.length/16)<128
+      for(let i=0;i<p.length;i+=4){
+        let y=.299*p[i]+.587*p[i+1]+.114*p[i+2]
+        if(dark)y=255-y
+        const v=y>=200?255:0
+        p[i]=p[i+1]=p[i+2]=v
+      }
+      g.putImageData(img,0,0)
+      return await new Promise(resolve=>canvas.toBlob(blob=>resolve(blob||file),'image/png'))
+    }catch(error){return file}
+  }
   async function c2cRunQueue(){
     if(c2c.busy)return
     c2c.busy=true
@@ -8113,10 +8138,12 @@ setup(){
           // 同源加载 worker，不用 blob URL：站点的内容安全策略不放行 blob。
           worker=await Tesseract.createWorker('chi_sim',1,{workerPath:TESSERACT_BASE+'/worker.min.js',corePath:TESSERACT_BASE,langPath:TESSERACT_BASE,gzip:true,workerBlobURL:false,
             logger:m=>{const img=c2c.images.find(x=>x.state==='reading');if(img&&m.status==='recognizing text')img.progress=Math.round((m.progress||0)*100)}})
+          // 4 = 一栏、字号不一：订单列表左右两边的字（价格和金额）留在同一行，解析器靠这个配对。
+          await worker.setParameters({tessedit_pageseg_mode:'4'})
         }
         current.state='reading';current.progress=0
         try{
-          const{data}=await worker.recognize(current.file)
+          const{data}=await worker.recognize(await c2cPrepare(current.file))
           current.text=(data.text||'').trim()
           current.count=current.text?window.ToujiC2C.parseOrders(current.text).orders.length:0
           current.state='done'

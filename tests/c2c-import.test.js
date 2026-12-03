@@ -154,3 +154,50 @@ test('a colon OCR misreads in the time does not drop the order', () => {
   assert.equal(incomplete, 0)
   assert.deepEqual(orders.map(o => [o.date, o.time, o.total]), [['2026-11-28', '21:05', 702], ['2026-11-30', '09:40', 1410]])
 })
+
+// 小字截图（比如 Mac 上截的 iPhone 镜像窗口）：日期里的斜杠被认成 7 或 1，「数量」的第二个字认错，
+// 年份个别读错。商家名和数字是虚构的，错法照着真实的识别结果。
+const SMALL_TEXT = `出售 USDT 交易完成 》
+2026712703 19:07
+价格 6.61 CNY 500 CNY
+数虽 75.64 USDT
+虚构商家丙 冻结赔付
+购买 USDT 交易完成 》
+2020/12/03 15:36
+价格 6.69 CNY 500 CNY
+效量 74.73 USDT
+虚构商家丁 新手友好
+购买 USDT 已取消 》
+2026/12/703 15:34
+价格 6.69 CNY 500 CNY
+数是 74.73 USDT
+虚构商家戊
+购买 USDT 交易完成 》
+2026/127/01 22:59
+价格 6.63 CNY 500 CNY
+数量 75.41 USDT
+虚构商家己`
+
+test('small screenshots: slashes read as 7 or 1, a misread 数量 and a wrong year are repaired and flagged', () => {
+  const { orders, incomplete } = C2C.parseOrders(SMALL_TEXT)
+  assert.equal(incomplete, 0)
+  assert.deepEqual(orders.map(o => [o.side, o.date, o.time, o.quantity, o.status]), [
+    ['sell', '2026-12-03', '19:07', 75.64, 'done'],
+    ['buy', '2026-12-03', '15:36', 74.73, 'done'],
+    ['buy', '2026-12-03', '15:34', 74.73, 'cancelled'],
+    ['buy', '2026-12-01', '22:59', 75.41, 'done']
+  ])
+  assert.ok(orders[0].issues.includes('date-corrected'))
+  assert.ok(orders[1].issues.includes('date-corrected'))
+  assert.ok(!orders[3].issues.includes('quantity-computed'))
+})
+
+test('a date that could be repaired two ways is left for the owner rather than guessed', () => {
+  // 「111711」去掉不同的 1 和 7 能得出 11-11、11-17、11-71…… 不止一种合法日期，宁可不导。
+  const { orders, incomplete } = C2C.parseOrders(`购买 USDT 交易完成
+2026111711 09:30
+价格 7 CNY 700 CNY
+数量 100 USDT`)
+  assert.equal(orders.length, 0)
+  assert.equal(incomplete, 1)
+})
