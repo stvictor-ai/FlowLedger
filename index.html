@@ -4467,6 +4467,38 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
 #app .review-rule-signal{--tint:var(--accent-2)}
 #app .review-rule-signal.danger,#app .entry-calm-card{--tint:var(--red)}
 #app .review-rule-signal.good,#app .server-admin-invite-result{--tint:var(--green)}
+/* ===== 截图导入：拖进来、粘贴、点选，进同一个队列 ===== */
+.c2c-drop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;padding:16px 18px;border:1.5px dashed var(--border-light,var(--border));border-radius:14px;background:var(--panel);transition:border-color var(--tap,.12s) ease-out,background-color var(--tap,.12s) ease-out}
+.c2c-drop.dragging{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.c2c-drop-icon{flex:none;width:28px;height:28px;color:var(--muted)}
+.c2c-drop.dragging .c2c-drop-icon{color:var(--accent)}
+.c2c-drop-copy{flex:1;min-width:200px;display:grid;gap:3px}
+.c2c-drop-copy strong{font-size:14px;font-weight:600;color:var(--text)}
+.c2c-drop-copy span{font-size:13px;color:var(--muted)}
+.c2c-drop kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;background:var(--surface-quiet);font:600 11px/18px var(--font-sans,inherit);text-align:center;color:var(--text)}
+.c2c-narrow-only{display:none}
+@media(hover:none),(max-width:760px){.c2c-wide-only{display:none!important}.c2c-narrow-only{display:inline}}
+.c2c-shots{display:grid;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.c2c-shot{position:relative;display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--panel);overflow:hidden}
+.c2c-shot img{flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:var(--surface-quiet)}
+.c2c-shot-copy{flex:1;min-width:0;display:grid;gap:2px}
+.c2c-shot-copy b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c2c-shot-copy small{font-size:12px;color:var(--muted)}
+.c2c-shot.done small{color:var(--accent)}
+.c2c-shot.failed small{color:var(--red)}
+.c2c-shot-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--surface-quiet)}
+.c2c-shot-bar i{display:block;height:100%;background:var(--accent);transition:width .2s ease-out}
+.c2c-shot-remove{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
+.c2c-shot-remove:hover{background:var(--surface-quiet);color:var(--text)}
+.c2c-shot.reading .c2c-shot-remove{visibility:hidden}
+.c2c-rows-head{display:flex;justify-content:flex-end;margin-top:12px}
+.c2c-rows-head+.c2c-rows{margin-top:6px}
+.page-drop-hint{position:fixed;inset:12px;z-index:400;display:grid;place-items:center;border:2px dashed var(--accent);border-radius:20px;background:color-mix(in srgb,var(--bg,#fff) 78%,transparent);pointer-events:none}
+.page-drop-hint span{padding:12px 20px;border-radius:999px;background:var(--text);color:var(--panel);font-size:15px;font-weight:600}
+.toast.has-action{display:flex;align-items:center;gap:14px;padding-right:10px}
+.toast-action{border:0;border-radius:999px;padding:5px 12px;background:rgba(0,0,0,.16);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.toast-action:hover{background:rgba(0,0,0,.26)}
+@media(pointer:coarse){#app .c2c-shot-remove{width:44px;height:44px}}
 /* ===== 记一笔：一列表单 + 右侧说明。一行一件事，标签都在输入框上方，所以不会再对不齐。 ===== */
 .entry-page-head{align-items:center;padding:22px 28px 16px}
 .entry-page-head h2{margin:0}
@@ -4593,7 +4625,8 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
     </div>
   </div>
   <!-- Toast -->
-  <div v-if="toast.show" :class="['toast',toast.type]">{{ toast.message }}</div>
+  <div v-if="pageDragging" class="page-drop-hint" aria-hidden="true"><span>松开，识别这张截图</span></div>
+  <div v-if="toast.show" :class="['toast',toast.type,{'has-action':toast.action}]" role="status">{{ toast.message }}<button v-if="toast.action" type="button" class="toast-action" @click="runToastAction">{{ toast.action.label }}</button></div>
   <div v-if="balanceForm.open" class="modal-mask" @click.self="balanceForm.open=false">
     <form class="modal-box balance-box" @submit.prevent="saveBalance">
       <h3>{{ balanceForm.account||'账户' }} 现在值多少</h3>
@@ -5164,11 +5197,33 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
         </div>
         <button class="ledger-inspector-close" @click="closeC2C" title="关闭" aria-label="关闭截图导入">×</button>
       </div>
-      <div class="c2c-source">
-        <button type="button" class="btn btn-primary btn-sm" :disabled="c2c.busy" @click="$refs.c2cFile.click()">{{ c2c.busy?c2c.progress:'选择截图' }}</button>
+      <!-- 拖进来、点选、⌘V 粘贴截图，三种方式进同一个队列；手机上多半是「复制文字」再粘贴。 -->
+      <div :class="['c2c-drop',{dragging:c2c.dragging}]" @dragenter.prevent="c2c.dragging=true" @dragover.prevent="c2c.dragging=true" @dragleave.self="c2c.dragging=false" @drop.prevent="c2cDrop">
+        <svg class="c2c-drop-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 16-4.5-4.5-7.5 7.5"/></svg>
+        <div class="c2c-drop-copy">
+          <strong>{{ c2c.dragging?'松开，开始识别':'把截图拖到这里' }}</strong>
+          <span class="c2c-wide-only">也可以直接 <kbd>{{ isMac?'⌘':'Ctrl' }}</kbd> <kbd>V</kbd> 粘贴截图，或者</span>
+          <span class="c2c-narrow-only">或者在相册里长按截图 →「复制文字」，粘贴到下面；也可以</span>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" @click="$refs.c2cFile.click()">选择截图</button>
         <input ref="c2cFile" type="file" accept="image/*" multiple hidden @change="c2cPickImages">
-        <span>或者在相册里长按截图 →「复制文字」，粘贴到下面</span>
       </div>
+      <ul v-if="c2c.images.length" class="c2c-shots" aria-label="已添加的截图">
+        <li v-for="img in c2c.images" :key="img.id" :class="['c2c-shot',img.state]">
+          <img :src="img.url" alt="" width="40" height="40">
+          <span class="c2c-shot-copy">
+            <b>{{ img.name }}</b>
+            <small v-if="img.state==='queued'">排队中</small>
+            <small v-else-if="img.state==='loading'">正在准备识别组件（第一次要下载约 2 MB）…</small>
+            <small v-else-if="img.state==='reading'">正在识别 {{ img.progress }}%</small>
+            <small v-else-if="img.state==='failed'">没能识别，可以改用「复制文字」粘贴</small>
+            <small v-else-if="img.count">读到 {{ img.count }} 笔</small>
+            <small v-else>没读到订单：要露出日期、单价和数量</small>
+          </span>
+          <span v-if="img.state==='reading'" class="c2c-shot-bar" aria-hidden="true"><i :style="{width:img.progress+'%'}"></i></span>
+          <button type="button" class="c2c-shot-remove" :aria-label="'移除 '+img.name" @click="c2cRemoveImage(img)">×</button>
+        </li>
+      </ul>
       <button v-if="c2c.rows.length" type="button" class="text-command c2c-raw-toggle" @click="c2c.showText=!c2c.showText">{{ c2c.showText?'收起识别出的原始文字':'看识别出的原始文字（读错的数字可以在里面改）' }}</button>
       <textarea v-show="!c2c.rows.length||c2c.showText" class="form-input c2c-text" v-model="c2c.text" rows="4" placeholder="识别出的文字会出现在这里；也可以直接粘贴。读错的数字可以在这里改，下面会跟着变。" @input="c2cParse"></textarea>
       <p v-if="c2c.error" class="c2c-error">{{ c2c.error }}</p>
@@ -5179,11 +5234,12 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
           <div class="form-group"><label>新增投入的钱从哪来</label><select class="form-input" v-model="c2c.fundSource"><option value="">先不标注</option><option v-for="o in FUND_SOURCES" :key="o.key" :value="o.key">{{ o.label }}</option></select></div>
           <div class="form-group"><label>收付款渠道</label><select class="form-input" v-model="c2c.channel"><option value="">先不标注</option><option v-for="o in PAY_CHANNELS" :key="o.key" :value="o.key">{{ o.label }}</option></select></div>
         </div>
+        <div class="c2c-rows-head"><button type="button" class="text-command" @click="c2cToggleAll">{{ c2cAllOn?'全不选':'全选' }}</button></div>
         <div class="c2c-rows">
           <div v-for="(row,i) in c2c.rows" :key="i" :class="['c2c-row',{off:!row.on,blocked:row.blocked}]">
             <input type="checkbox" v-model="row.on" :disabled="row.blocked" :aria-label="'导入第 '+(i+1)+' 笔'">
             <span class="c2c-when"><strong>{{ row.order.date.slice(5) }}</strong><small>{{ row.order.date.slice(0,4) }} · {{ row.order.time }}</small></span>
-            <span :class="['ledger-type','type-'+(row.order.side==='buy'?'in':'out')]">{{ row.order.side==='buy'?'入金':'出金' }}</span>
+            <span :class="['ledger-type','type-'+(row.order.side==='buy'?'in':'out')]">{{ row.order.side==='buy'?'投入':'取出' }}</span>
             <span class="c2c-money"><strong class="privacy-number">{{ fmt(row.order.total) }} CNY</strong><small>{{ fmtUnits(row.order.quantity) }} {{ row.order.coin }} · @ {{ row.order.price }}</small></span>
             <input class="form-input c2c-party" v-model="row.order.counterparty" placeholder="商家名" :disabled="row.blocked" aria-label="交易对手">
             <span :class="['c2c-status',row.tone]">
@@ -7324,7 +7380,7 @@ setup(){
     showToast(`已切换为${item.label}皮肤`,'info')
   }
   applyTheme(theme.value)
-  const toast=reactive({show:false,message:'',type:'info'})
+  const toast=reactive({show:false,message:'',type:'info',action:null})
   const ACTIVE_TAB_K='touji_active_tab_v1'
   const NAV_ICONS={
     overview:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
@@ -7811,7 +7867,9 @@ setup(){
     saveImportBatches()
   }
 
-  function showToast(msg,type='info'){toast.message=msg;toast.type=type;toast.show=true;if(toastT)clearTimeout(toastT);toastT=setTimeout(()=>toast.show=false,2500)}
+  // action：{label,run}，比如导入后的「撤销」。带按钮的提示多留几秒，让人来得及点。
+  function showToast(msg,type='info',action=null){toast.message=msg;toast.type=type;toast.action=action;toast.show=true;if(toastT)clearTimeout(toastT);toastT=setTimeout(()=>{toast.show=false;toast.action=null},action?8000:2500)}
+  function runToastAction(){const a=toast.action;toast.show=false;toast.action=null;if(toastT)clearTimeout(toastT);a?.run?.()}
   function fmt(v){if(showcaseMode.value)return'••••';if(v==null||isNaN(v))return'-';return Number(v).toLocaleString(lang==='zh'?'zh-CN':'en-US',{maximumFractionDigits:2})}
   function fmtUnits(v){if(showcaseMode.value)return'••••';if(v==null||isNaN(v))return'-';return Number(v).toLocaleString(lang==='zh'?'zh-CN':'en-US',{maximumFractionDigits:8})}
   function fmtPct(v,digits=1){if(showcaseMode.value)return'••••';if(v==null||isNaN(v))return'-';return Number(v).toFixed(digits)+'%'}
@@ -7960,7 +8018,8 @@ setup(){
   }
   // ===== C2C 订单截图导入 =====
   const TESSERACT_BASE=new URL('vendor/tesseract-6.0.1',location.href).href
-  const c2c=reactive({open:false,showText:false,busy:false,progress:'',text:'',error:'',rows:[],incomplete:0,platform:'',fundSource:'',channel:''})
+  const c2c=reactive({open:false,showText:false,busy:false,progress:'',text:'',error:'',rows:[],incomplete:0,platform:'',fundSource:'',channel:'',dragging:false,images:[]})
+  const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'')
   let tesseractReady=null
   function loadTesseract(){
     if(window.Tesseract)return Promise.resolve(window.Tesseract)
@@ -7980,9 +8039,17 @@ setup(){
       entries.value.forEach(e=>{if((e.type==='入金'||e.type==='出金')&&e.exchange&&(e.assetType==='加密货币'||fxOf(e)))count.set(e.exchange,(count.get(e.exchange)||0)+1)})
       c2c.platform=[...count.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||''
     }
+    // 来源和渠道默认照这个账户最近一笔换汇投入填，大多数人每次都一样。
+    const last=sortedEntries.value.find(e=>e.exchange===c2c.platform&&fxOf(e))
+    if(last){
+      if(!c2c.fundSource&&last.type==='入金'&&last.fundSource)c2c.fundSource=last.fundSource
+      if(!c2c.channel&&last.channel)c2c.channel=last.channel
+    }
     c2c.error='';c2c.open=true
+    // 先在后台把识别组件的脚本拉下来，选好截图时就不用再等这一步。
+    loadTesseract().catch(()=>{})
   }
-  function closeC2C(){if(c2c.busy)return;c2c.open=false;c2c.text='';c2c.rows=[];c2c.error='';c2c.incomplete=0}
+  function closeC2C(){if(c2c.busy)return;c2c.images.forEach(img=>URL.revokeObjectURL(img.url));c2c.images=[];c2c.open=false;c2c.text='';c2c.rows=[];c2c.error='';c2c.incomplete=0;c2c.dragging=false}
   function c2cRelabel(row){
     const o=row.order
     const fixed=o.issues.includes('price-corrected')||o.issues.includes('quantity-corrected')?' · 已补上漏掉的小数点，请核对':''
@@ -8015,38 +8082,89 @@ setup(){
     if(c2c.incomplete)parts.push(`另有 ${c2c.incomplete} 笔被截图边缘截断，已跳过`)
     return parts.join('，')+'。导入前本机会先存一份快照。'
   })
-  async function c2cPickImages(ev){
-    const files=[...(ev.target.files||[])]
-    ev.target.value=''
-    if(!files.length)return
-    c2c.error='';c2c.busy=true;c2c.progress='正在加载识别组件…'
-    let worker=null
+  // 截图进队列，一张一张识别；识别中途再拖进来的也接着排。每张单独显示进度和读到几笔。
+  let c2cSeq=0
+  function c2cAddImages(files){
+    const images=[...(files||[])].filter(f=>f&&String(f.type||'').startsWith('image/'))
+    if(!images.length)return false
+    if(!c2c.open)openC2C()
+    c2c.error=''
+    images.forEach(file=>c2c.images.push({id:++c2cSeq,file,name:file.name&&!/^image\.\w+$/.test(file.name)?file.name:`截图 ${c2cSeq}`,url:URL.createObjectURL(file),state:'queued',progress:0,text:'',count:0}))
+    c2cRunQueue()
+    return true
+  }
+  function c2cPickImages(ev){const files=[...(ev.target.files||[])];ev.target.value='';c2cAddImages(files)}
+  function c2cDrop(ev){c2c.dragging=false;c2cAddImages(ev.dataTransfer?.files)}
+  function c2cRemoveImage(img){
+    if(img.state==='reading')return
+    if(img.text&&c2c.text.includes(img.text)){c2c.text=c2c.text.replace(img.text,'').replace(/\n{3,}/g,'\n\n').trim();c2cParse()}
+    URL.revokeObjectURL(img.url)
+    c2c.images=c2c.images.filter(x=>x!==img)
+  }
+  async function c2cRunQueue(){
+    if(c2c.busy)return
+    c2c.busy=true
+    let worker=null,current=null
     try{
-      const Tesseract=await loadTesseract()
-      // 同源加载 worker，不用 blob URL：站点的内容安全策略不放行 blob。
-      worker=await Tesseract.createWorker('chi_sim',1,{workerPath:TESSERACT_BASE+'/worker.min.js',corePath:TESSERACT_BASE,langPath:TESSERACT_BASE,gzip:true,workerBlobURL:false})
-      const texts=[]
-      for(let i=0;i<files.length;i++){
-        c2c.progress=`正在识别 ${i+1}/${files.length}…`
-        const{data}=await worker.recognize(files[i])
-        texts.push(data.text||'')
+      while((current=c2c.images.find(img=>img.state==='queued'))){
+        if(!worker){
+          current.state='loading'
+          const Tesseract=await loadTesseract()
+          // 同源加载 worker，不用 blob URL：站点的内容安全策略不放行 blob。
+          worker=await Tesseract.createWorker('chi_sim',1,{workerPath:TESSERACT_BASE+'/worker.min.js',corePath:TESSERACT_BASE,langPath:TESSERACT_BASE,gzip:true,workerBlobURL:false,
+            logger:m=>{const img=c2c.images.find(x=>x.state==='reading');if(img&&m.status==='recognizing text')img.progress=Math.round((m.progress||0)*100)}})
+        }
+        current.state='reading';current.progress=0
+        try{
+          const{data}=await worker.recognize(current.file)
+          current.text=(data.text||'').trim()
+          current.count=current.text?window.ToujiC2C.parseOrders(current.text).orders.length:0
+          current.state='done'
+          if(current.text){c2c.text=[c2c.text.trim(),current.text].filter(Boolean).join('\n');c2cParse()}
+        }catch(error){console.info('[投记] 这张截图识别失败',error);current.state='failed'}
       }
-      c2c.text=[c2c.text.trim(),...texts].filter(Boolean).join('\n')
-      c2cParse()
     }catch(error){
       console.info('[投记] 本地识别失败',error)
+      c2c.images.forEach(img=>{if(img.state==='queued'||img.state==='loading')img.state='failed'})
       c2c.error='这台设备上本地识别没能运行。可以改用：在相册里长按截图 →「复制文字」，粘贴到下面的框里，效果一样。'
     }finally{
       if(worker)worker.terminate().catch(()=>{})
-      c2c.busy=false;c2c.progress=''
+      c2c.busy=false
+      if(c2c.images.some(img=>img.state==='queued'))c2cRunQueue()
     }
   }
+  const c2cAllOn=computed(()=>{const can=c2c.rows.filter(r=>!r.blocked);return can.length>0&&can.every(r=>r.on)})
+  function c2cToggleAll(){const on=!c2cAllOn.value;c2c.rows.forEach(r=>{if(!r.blocked)r.on=on})}
+  // 页面任何地方拖进截图、或在记一笔页 ⌘V 粘贴截图，都直接打开截图导入开始识别。
+  let dragDepth=0
+  function draggingImages(ev){return [...(ev.dataTransfer?.items||[])].some(it=>it.kind==='file'&&String(it.type).startsWith('image/'))}
+  function onWindowDragEnter(ev){if(!draggingImages(ev))return;dragDepth++;pageDragging.value=true}
+  function onWindowDragLeave(){dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)pageDragging.value=false}
+  function onWindowDragOver(ev){if(draggingImages(ev))ev.preventDefault()}
+  function onWindowDrop(ev){
+    if(!pageDragging.value)return
+    dragDepth=0;pageDragging.value=false
+    if(ev.defaultPrevented)return
+    ev.preventDefault()
+    if(activeTab.value!=='quick')setActiveTab('quick')
+    c2cAddImages(ev.dataTransfer?.files)
+  }
+  function onWindowPaste(ev){
+    if(activeTab.value!=='quick'&&!c2c.open)return
+    const files=[...(ev.clipboardData?.files||[])].filter(f=>String(f.type).startsWith('image/'))
+    if(!files.length)return
+    ev.preventDefault()
+    c2cAddImages(files)
+  }
+  const pageDragging=ref(false)
   function c2cApply(){
     const picked=c2cSelected.value
     const platform=c2c.platform.trim()
     if(!picked.length||!platform)return
     snap()
     const now=Date.now()
+    const updatedBeforeEntries=clone(entries.value.filter(e=>picked.some(row=>row.kind==='enrich'&&!row.asNew&&row.entryId===e.id)))
+    const importedIds=[]
     let added=0,enriched=0
     picked.forEach(row=>{
       const o=row.order
@@ -8063,7 +8181,8 @@ setup(){
         enriched++
         return
       }
-      entries.value.push({id:genId(),date:o.date,time:o.time,exchange:platform,note:'',type,assetType:'加密货币',tags:[],...fx,
+      const id=genId();importedIds.push(id)
+      entries.value.push({id,date:o.date,time:o.time,exchange:platform,note:'',type,assetType:'加密货币',tags:[],...fx,
         ...(type==='入金'&&c2c.fundSource?{fundSource:c2c.fundSource}:{}),
         ...(c2c.channel?{channel:c2c.channel}:{}),
         ...(counterparty?{counterparty}:{}),
@@ -8072,8 +8191,12 @@ setup(){
     })
     entries.value.sort(window.ToujiEntry.compareEntriesDesc)
     save()
+    // 记进导入历史：「我的 → 恢复」里能看到，也能整批撤销。
+    const shots=c2c.images.length
+    recordImportBatch({mode:'merge',source:'截图',fileName:shots?`截图导入 · ${shots} 张`:'截图导入 · 粘贴的文字',importedCount:picked.length,skippedCount:0,duplicateCount:0,invalidCount:0,importedIds,updatedBeforeEntries})
+    const batch=importBatches.value[0]
     c2c.busy=false;closeC2C()
-    showToast(`已导入：新增 ${added} 笔，补全 ${enriched} 笔`,'success')
+    showToast(`已导入：新增 ${added} 笔，补全 ${enriched} 笔`,'success',{label:'撤销',run:()=>undoImportBatch(batch)})
   }
   function isFxEntry(e){return !!window.ToujiEntry?.isFxEntry(e)}
   function fxOf(e){return window.ToujiEntry?.fxParts(e)||null}
@@ -11119,6 +11242,11 @@ setup(){
     else serverAutoSync.schedule(250)
   }
   onMounted(async()=>{
+    window.addEventListener('dragenter',onWindowDragEnter)
+    window.addEventListener('dragleave',onWindowDragLeave)
+    window.addEventListener('dragover',onWindowDragOver)
+    window.addEventListener('drop',onWindowDrop)
+    window.addEventListener('paste',onWindowPaste)
     window.addEventListener('keydown',handleLedgerKeydown)
     if(orbitAuthRequired){
       window.addEventListener('focus',verifyOrbitSession)
@@ -11203,13 +11331,18 @@ setup(){
     setInterval(()=>{if(!document.hidden&&serverAutoSyncEnabled.value)retryOrbitAutoSync()},60000)
   })
   onBeforeUnmount(()=>{
+    window.removeEventListener('dragenter',onWindowDragEnter)
+    window.removeEventListener('dragleave',onWindowDragLeave)
+    window.removeEventListener('dragover',onWindowDragOver)
+    window.removeEventListener('drop',onWindowDrop)
+    window.removeEventListener('paste',onWindowPaste)
     window.removeEventListener('keydown',handleLedgerKeydown)
     window.removeEventListener('focus',verifyOrbitSession)
     window.removeEventListener('online',retryOrbitAutoSync)
     serverAutoSync.dispose()
   })
 
-  return{c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeTagClass,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
+  return{c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeTagClass,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
     APP_VERSION,updateReady,reloadForUpdate,typeLabel,plColors,setPlColors,showAllActions,visibleQuickActions,recentAccounts,recentEntries,quickMoreSummary,showCounterparty,LABEL_ICONS,quickHasAmount,visibleDestinations,monthInvested,accountRows,accountSummary,useHoldingsValue,homeValue,homeProfit,homeROI,balanceForm,openBalance,saveBalance,featureOn,setFeature,mobileTabs,railTabs,navActive,entries,sortedEntries,snapshots,importBatches,period,statTab,activeTab,workspaceTabs,setActiveTab,theme,themeLabel,THEMES,setTheme,showFilters,editingEntry,showSync,dataView,dataViews,showcaseMode,toggleShowcase,trendChart,posPieChart,assetColor,posPieColors,toast,form,filters,rules,syncCfg,syncStatus,syncProvider,serverAccount,serverAccountLabel,orbitAuthRequired,guestMode,continueAsGuest,accountReady,sessionGuardMessage,orbitLoginUrl,serverAdmin,serverRemote,serverLocalSummary,serverRemoteSummary,serverMigrationOpen,serverAutoSyncEnabled,cloudReady,cloudStatusLabel,submitServerAuth,openServerComparison,closeServerMigration,uploadLocalToServer,downloadServerToLocal,mergeServerAccounts,logoutServerAccount,loadServerAdmin,createServerInvitation,copyServerInvitation,toggleServerUser,revokeServerInvitation,formatAdminDate,adminInvitationStatus,reviewNote,reviewSavedAt,reviewChecklist,reviewDayNote,reviewDayNoteSavedAt,reviewView,reviewViews,
     importPreview,importPreviewRows,importMergeRows,importAfterStats,cancelImportPreview,confirmImportMerge,confirmImportOverwrite,
     syncPreview,syncPreviewRows,cancelSyncPreview,confirmSyncMerge,confirmSyncForcePush,syncing,lastSyncedAt,lastChangeAt,

@@ -138,3 +138,19 @@ test('two same-day orders of the same amount pair with two records, never the sa
   const matches = C2C.matchOrders(C2C.parseOrders(text).orders, entries, Entry)
   assert.deepEqual(matches.map(m => m.entryId), ['untimed', 'evening'])
 })
+
+test('a colon OCR misreads in the time does not drop the order', () => {
+  const text = `出售 USDT 交易完成
+2026/11/28 21:.05
+价格 7.02 CNY 702 CNY
+数量 100 USDT
+虚构商家甲
+购买 USDT 交易完成
+2026/11/30 09;40
+价格 7.05 CNY 1410 CNY
+数量 200 USDT
+虚构商家乙`
+  const { orders, incomplete } = C2C.parseOrders(text)
+  assert.equal(incomplete, 0)
+  assert.deepEqual(orders.map(o => [o.date, o.time, o.total]), [['2026-11-28', '21:05', 702], ['2026-11-30', '09:40', 1410]])
+})

@@ -55,7 +55,8 @@
   }
 
   function parseMoment(block) {
-    const m = block.match(/(20\d{2})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})\s*日?\s*(\d{1,2})\s*[:：]\s*(\d{2})/)
+    // 时间里的冒号常被 OCR 读成「:.」「.:」「;」或「.」（「21:.05」「21;05」）：两位数之间夹的这几个符号都当冒号。
+    const m = block.match(/(20\d{2})\s*[\/\-.年]\s*(\d{1,2})\s*[\/\-.月]\s*(\d{1,2})\s*日?\s*(\d{1,2})\s*[:：;；.]{1,2}\s*(\d{2})/)
     if (!m) return null
     const [month, day, hour, minute] = [m[2], m[3], m[4], m[5]].map(Number)
     if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) return null
