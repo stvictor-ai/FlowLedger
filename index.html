@@ -4173,6 +4173,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:not([tabin
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin-top:22px
 }
+.capital-delta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 10px;color:hsl(var(--muted-foreground));font-size:12px}
+.capital-delta b{font-weight:600;color:hsl(var(--foreground));font-variant-numeric:tabular-nums}
 .capital-curve-head>span{color:hsl(var(--muted-foreground));font-size:12px;letter-spacing:.1em;font-weight:600}
 .capital-range{display:inline-flex;gap:2px;padding:2px;border:1px solid hsl(var(--border-token));border-radius:5px;background:hsl(var(--muted-token)/.5)}
 .capital-range button{
@@ -4715,6 +4717,9 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
               @click="setCapitalRange(r.key)" :aria-pressed="capitalRange===r.key">{{ r.label }}</button>
           </div>
         </div>
+        <p class="capital-delta" v-if="capitalWindowDelta">
+          {{ capitalWindowDelta.label }}<b>投入 <span class="privacy-number">+{{ fmt(capitalWindowDelta.in) }}</span></b><b>取出 <span class="privacy-number">+{{ fmt(capitalWindowDelta.out) }}</span></b>
+        </p>
         <div class="capital-curve" v-if="capitalCurve.length>1">
           <canvas ref="capitalChart"></canvas>
         </div>
@@ -11113,6 +11118,16 @@ setup(){
     return [{day:anchorDay,cumIn:prior.cumIn,cumOut:prior.cumOut,net:prior.net},...within]
   })
 
+  // 选了「近半年」「近一年」时，这段时间里投入、取出各多了多少。图上的线仍是从头累计的总数，
+  // 和下面「怎么算的」对得上；这一行把这段时间的变化直接写成数。
+  const capitalWindowDelta=computed(()=>{
+    const range=CAPITAL_RANGES.find(r=>r.key===capitalRange.value)
+    const view=capitalCurveView.value
+    if(!range?.days||view.length<2)return null
+    const first=view[0],last=view[view.length-1]
+    return{label:range.label+'：',in:Math.round(last.cumIn-first.cumIn),out:Math.round(last.cumOut-first.cumOut)}
+  })
+
   const posPieChart=ref(null)
   let chartInstance=null
 
@@ -11133,13 +11148,28 @@ setup(){
     const dim=cssVar('--muted','#86898f')
     const inLine=cssVar('--flow-in','#16181c')
     const outLine=cssVar('--flow-out','#3a5a80')
+    // 「全部」从 0 画起，看得出总量；选了一段时间就让纵轴贴着这段数据，看得出变化。
+    // 纵轴不从 0 开始时不填色：填满的面积会让人以为是从 0 起的量。
+    const windowed=!!CAPITAL_RANGES.find(r=>r.key===capitalRange.value)?.days
+    // 「全部」从 0 画起，看得出总量；选了一段时间就让纵轴贴着这段数据，看得出变化。
+    // 刻度自己定：图表库只给四五个刻度时会选很大的步长，又退回从 0 开始。
+    // 纵轴不从 0 开始时不填色：填满的面积会让人以为是从 0 起的量。
+    let yScale={beginAtZero:true}
+    if(windowed){
+      const values=points.flatMap(p=>[p.cumIn,p.cumOut])
+      const lo=Math.min(...values),hi=Math.max(...values)
+      const raw=Math.max(hi-lo,1)/5
+      const mag=Math.pow(10,Math.floor(Math.log10(raw)))
+      const step=[1,2,5,10].map(k=>k*mag).find(v=>v>=raw)
+      yScale={min:Math.max(0,Math.floor(lo/step)*step),max:Math.ceil(hi/step)*step,stepSize:step}
+    }
 
     capitalChartInstance=new Chart(capitalChart.value,{
       type:'line',
       data:{
         labels:points.map(p=>p.day),
         datasets:[
-          {label:'累计投入',data:points.map(p=>p.cumIn),borderColor:inLine,backgroundColor:'rgba(22,24,28,.05)',fill:true,tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2},
+          {label:'累计投入',data:points.map(p=>p.cumIn),borderColor:inLine,backgroundColor:'rgba(22,24,28,.05)',fill:!windowed,tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2},
           {label:'累计取出',data:points.map(p=>p.cumOut),borderColor:outLine,backgroundColor:'transparent',tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2}
         ]
       },
@@ -11159,7 +11189,7 @@ setup(){
         },
         scales:{
           x:{ticks:{color:dim,font:{size:9},maxRotation:0,autoSkipPadding:12,maxTicksLimit:narrowScreen()?3:6},grid:{display:false},border:{color:cssVar('--border','#e5e3de')}},
-          y:{ticks:{color:dim,font:{size:9},maxTicksLimit:4,callback:v=>showcaseMode.value?'••••':Number(v).toLocaleString('zh-CN',{notation:'compact'})},grid:{color:cssVar('--chart-grid','rgba(0,0,0,.06)')},border:{display:false}}
+          y:{min:yScale.min,max:yScale.max,beginAtZero:yScale.beginAtZero,ticks:{stepSize:yScale.stepSize,color:dim,font:{size:9},maxTicksLimit:8,callback:v=>showcaseMode.value?'••••':Number(v).toLocaleString('zh-CN',{notation:'compact'})},grid:{color:cssVar('--chart-grid','rgba(0,0,0,.06)')},border:{display:false}}
         }
       }
     })
@@ -11373,7 +11403,7 @@ setup(){
     APP_VERSION,updateReady,reloadForUpdate,typeLabel,plColors,setPlColors,showAllActions,visibleQuickActions,recentAccounts,recentEntries,quickMoreSummary,showCounterparty,LABEL_ICONS,quickHasAmount,visibleDestinations,monthInvested,accountRows,accountSummary,useHoldingsValue,homeValue,homeProfit,homeROI,balanceForm,openBalance,saveBalance,featureOn,setFeature,mobileTabs,railTabs,navActive,entries,sortedEntries,snapshots,importBatches,period,statTab,activeTab,workspaceTabs,setActiveTab,theme,themeLabel,THEMES,setTheme,showFilters,editingEntry,showSync,dataView,dataViews,showcaseMode,toggleShowcase,trendChart,posPieChart,assetColor,posPieColors,toast,form,filters,rules,syncCfg,syncStatus,syncProvider,serverAccount,serverAccountLabel,orbitAuthRequired,guestMode,continueAsGuest,accountReady,sessionGuardMessage,orbitLoginUrl,serverAdmin,serverRemote,serverLocalSummary,serverRemoteSummary,serverMigrationOpen,serverAutoSyncEnabled,cloudReady,cloudStatusLabel,submitServerAuth,openServerComparison,closeServerMigration,uploadLocalToServer,downloadServerToLocal,mergeServerAccounts,logoutServerAccount,loadServerAdmin,createServerInvitation,copyServerInvitation,toggleServerUser,revokeServerInvitation,formatAdminDate,adminInvitationStatus,reviewNote,reviewSavedAt,reviewChecklist,reviewDayNote,reviewDayNoteSavedAt,reviewView,reviewViews,
     importPreview,importPreviewRows,importMergeRows,importAfterStats,cancelImportPreview,confirmImportMerge,confirmImportOverwrite,
     syncPreview,syncPreviewRows,cancelSyncPreview,confirmSyncMerge,confirmSyncForcePush,syncing,lastSyncedAt,lastChangeAt,
-    totalIn,totalOut,netPL,roi,fmtQtyNum,holdingsValue,realizedPL,trueReturn,trueROI,hasTrackedHoldings,netInvested,capitalChart,capitalCurve,capitalCurveView,capitalRange,setCapitalRange,CAPITAL_RANGES,allExchanges,allAssetTypes,allTags,allYears,allMonths,setFlowYear,quickAction,quickActions,quickActionInfo,quickAmountLabel,isFxDeposit,fxTargetAmount,tradeAmountPreview,quickCanSave,showQuickMore,quickNoteLabel,quickNotePlaceholder,quickReasonOptions,addingQuickTag,newQuickTag,quickTagInput,startQuickTag,cancelQuickTag,commitQuickTag,quickTemplates,quickTargetMarkets,quickTargetOptions,quickTargetQuery,quickTargetSearching,quickTargetPlaceholder,quickTargetHint,setQuickAction,handleCashCurrencyChange,quickTagActive,toggleQuickTag,applyQuickTemplate,applyQuickTemplateKey,applyQuickPosition,applyQuickTarget,resetQuickTargetSearch,onQuickTargetInput,syncTradeAmount,matchedIds,matchCount,filteredStats,hasActiveFilter,activeFilterCount,periodRows,cashflowRows,cashflowOverview,exchangeRows,assetTypeRows,tagRows,periodCompare,REVIEW_RANGES,reviewRange,reviewYear,reviewYears,reviewRangeMeta,reviewScopeText,reviewSummary,recentReviewEntries,setReviewRange,setReviewYear,largeTxList,insightSummary,insightAdvice,reviewSignals,reviewCalendar,reviewCalendarMonth,reviewSelectedDate,reviewSelectedDateLabel,reviewCalendarAtStart,reviewCalendarAtEnd,selectedReviewEntries,selectedReviewSignals,reviewTimeline,changeReviewMonth,goReviewCurrentMonth,selectReviewDate,reviewTypeTone,reviewDayAmountTone,fmtCalendarAmount,saveReviewDayNote,
+    totalIn,totalOut,netPL,roi,fmtQtyNum,holdingsValue,realizedPL,trueReturn,trueROI,hasTrackedHoldings,netInvested,capitalChart,capitalCurve,capitalCurveView,capitalRange,setCapitalRange,CAPITAL_RANGES,capitalWindowDelta,allExchanges,allAssetTypes,allTags,allYears,allMonths,setFlowYear,quickAction,quickActions,quickActionInfo,quickAmountLabel,isFxDeposit,fxTargetAmount,tradeAmountPreview,quickCanSave,showQuickMore,quickNoteLabel,quickNotePlaceholder,quickReasonOptions,addingQuickTag,newQuickTag,quickTagInput,startQuickTag,cancelQuickTag,commitQuickTag,quickTemplates,quickTargetMarkets,quickTargetOptions,quickTargetQuery,quickTargetSearching,quickTargetPlaceholder,quickTargetHint,setQuickAction,handleCashCurrencyChange,quickTagActive,toggleQuickTag,applyQuickTemplate,applyQuickTemplateKey,applyQuickPosition,applyQuickTarget,resetQuickTargetSearch,onQuickTargetInput,syncTradeAmount,matchedIds,matchCount,filteredStats,hasActiveFilter,activeFilterCount,periodRows,cashflowRows,cashflowOverview,exchangeRows,assetTypeRows,tagRows,periodCompare,REVIEW_RANGES,reviewRange,reviewYear,reviewYears,reviewRangeMeta,reviewScopeText,reviewSummary,recentReviewEntries,setReviewRange,setReviewYear,largeTxList,insightSummary,insightAdvice,reviewSignals,reviewCalendar,reviewCalendarMonth,reviewSelectedDate,reviewSelectedDateLabel,reviewCalendarAtStart,reviewCalendarAtEnd,selectedReviewEntries,selectedReviewSignals,reviewTimeline,changeReviewMonth,goReviewCurrentMonth,selectReviewDate,reviewTypeTone,reviewDayAmountTone,fmtCalendarAmount,saveReviewDayNote,
     behaviorAnalysis,psychoTags,behaviorAdvice,
 
     fmt,fmtUnits,fmtPct,amountCNY,isFxEntry,fxEntryTargetAmount,fxEntryRate,fxTargetFromSource,parseTags,tagsText,normalizeAssetType,rowClass,toggleEx,toggleAssetType,toggleTag,clearFilters,scrollToFirstMatch,openEditModal,saveEditEntry,editingDetail,
