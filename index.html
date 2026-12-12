@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#faf9f7">
+<meta name="theme-color" content="#f1ebe1">
 <!-- The skin is set before first paint so 霓虹 never flashes white. A saved
      choice wins; otherwise it follows the system, as orbitshz.com does. -->
-<script>(function(){try{if(localStorage.getItem('touji_pl_colors_v1')==='intl')document.documentElement.dataset.pl='intl';var s=localStorage.getItem('touji_theme_v2');var t=s==='mist'||s==='neon'||s==='sky'?s:matchMedia('(prefers-color-scheme: dark)').matches?'neon':'mist';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content={mist:'#faf9f7',neon:'#07080b',sky:'#cfe6f8'}[t]}catch(e){}})();</script>
+<script>(function(){try{if(localStorage.getItem('touji_pl_colors_v1')==='intl')document.documentElement.dataset.pl='intl';var s=localStorage.getItem('touji_theme_v2');var t=s==='mist'||s==='neon'||s==='sky'?s:matchMedia('(prefers-color-scheme: dark)').matches?'neon':'mist';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content={mist:'#f1ebe1',neon:'#07080b',sky:'#cfe6f8'}[t]}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="投记">
@@ -4599,7 +4599,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
 @media(max-width:1020px){
   .entry-layout{grid-template-columns:minmax(0,600px)}
   .entry-aside{padding-top:20px;border-top:1px solid var(--border)}
-  .entry-aside-block:first-child{display:none}
+  .stub+.entry-aside-block{display:none}
 }
 @media(max-width:760px){
   .entry-page-head{display:flex;padding:15px 14px 12px}
@@ -4612,6 +4612,121 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
   .entry-row-amount{grid-template-columns:minmax(0,1fr) 112px}
   .entry-save-actions{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .entry-save-actions .btn{justify-content:center;padding:0 10px}
+}
+/* 投记 · 账簿。各页共用页签、墨色和纸张线条。 */
+:root{--book:#185948;--paper:#fffdf7;--rule:#dedbcb;--wax:#a34926;--wash:#eef4ec}
+/* 胡桃木色封面、象牙纸和黄铜。盈亏继续沿用用户选定的红绿色。 */
+html[data-theme="mist"]{
+  --book:#633b25;--paper:#fffcf5;--rule:#e1d3bf;--wax:#9f4325;--wash:#f5eddf;
+  --background:37 36% 91%;--card-token:42 100% 98%;--foreground:25 31% 16%;
+  --primary:21 45% 27%;--ring:28 51% 35%;--border-token:35 32% 82%;
+  --muted-token:36 45% 93%;--muted-foreground:25 15% 39%;--accent-token:35 42% 83%;
+  --accent-foreground:23 40% 20%;--flow-in:#5c3523;--flow-out:#ae6b20;
+  --chart-color-1:#6b3f29;--chart-color-2:#b37837;
+}
+html[data-theme="mist"] #app :is(.terminal-brand,.responsive-brand) img{filter:grayscale(1) sepia(1) saturate(2.4) hue-rotate(-18deg)}
+html[data-theme="mist"] #app .terminal-nav button.active .nav-glyph,
+html[data-theme="mist"] #app .terminal-nav button.active::before{background:var(--book)}
+html[data-theme="sky"]{--book:#235984;--paper:#fbfdff;--rule:#cddfec;--wax:#92592b;--wash:#e8f4ff}
+html[data-theme="neon"]{--book:#70e1b7;--paper:#101619;--rule:#324440;--wax:#fbaa79;--wash:#152625}
+html[data-theme="mist"] body{background:#f1ebe1}
+html[data-theme="mist"] #app :is(.panel,.overview-module,.me-group,.overview-wealth,.overview-allocation,.review-day-panel,.review-calendar-panel){background:var(--paper);border-color:var(--rule);border-radius:10px!important}
+html[data-theme="mist"] #app :is(.btn-primary,.rail-entry-btn,.entry-seg-btn.active){background:var(--book);color:white;border-color:var(--book)}
+html[data-theme="mist"] #app .terminal-rail{
+  background:linear-gradient(90deg,#412417 7px,#946441 8px,#59331f 10px,#392013 12px,transparent 14px),
+    repeating-linear-gradient(115deg,#fff2cd05 0 1px,transparent 1px 4px),
+    linear-gradient(155deg,#71472e,#58331f 55%,#472718);
+  border:1px solid #432517;border-radius:10px;color:#fff9df;padding-left:23px}
+html[data-theme="mist"] #app .terminal-brand{color:#faf4da;border-color:#ffffff36}
+html[data-theme="mist"] #app .terminal-brand strong{font-size:24px;letter-spacing:.08em;color:inherit}
+html[data-theme="mist"] #app .terminal-brand:after{content:"FLOW LEDGER";font-size:11px;letter-spacing:.04em;color:#eed7a3}
+html[data-theme="mist"] #app .terminal-nav button{color:#fffaea}
+html[data-theme="mist"] #app .terminal-nav button:hover{background:#ffffff14}
+html[data-theme="mist"] #app .terminal-nav button.active{background:#fff3da;color:#502d1b;border-color:transparent}
+html[data-theme="mist"] #app .terminal-nav button:not(.active) .nav-glyph{background:#ffffff14;color:#ffefc2}
+html[data-theme="mist"] #app .terminal-nav .nav-copy small{color:inherit;opacity:.8}
+html[data-theme="mist"] #app .terminal-rail-meta{background:#fff9ec;color:#553a2a}
+html #app .folio{display:flex;align-items:center;gap:12px;font:700 26px/1.3 'Songti SC','STSong',serif!important;color:var(--book);letter-spacing:.035em}
+html #app .folio>span{display:inline-grid;place-items:center;background:var(--book);color:var(--paper);width:27px;height:36px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);padding-bottom:5px;font:600 12px/1 monospace!important;letter-spacing:0}
+#app :is(.overview-dashboard-head,.ledger-page-head,.position-page-head,.entry-page-head,.review-head,.data-center-head){border-bottom:3px double var(--rule)}
+#app :is(.overview-dashboard-head,.review-head){margin-bottom:15px}
+#app .home-hero{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.balance-copy{flex:1 1 max-content;max-width:100%;overflow-wrap:anywhere}
+.balance-copy:has(.home-start){flex-basis:230px}
+.home-hero .overview-untracked{flex-basis:100%;margin:0}
+.year-leaf{flex:1 1 230px;min-width:0;color:var(--book);padding:5px 0}
+.year-leaf header,.stub header,.stub p,.pay-progress{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.year-leaf header button{width:30px;height:28px;font-size:21px;line-height:1;color:inherit}
+.year-leaf header button:disabled{opacity:.3}
+.year-leaf header b{font-size:13px;font-weight:600}
+.year-leaf small{display:block;text-align:center;color:var(--muted);font-size:11px;margin-top:5px}
+.month-index{display:grid;grid-template-columns:repeat(12,1fr);background:repeating-linear-gradient(0deg,transparent 0 13px,var(--rule) 13px 14px) top/100% 43px no-repeat}
+.month-index button{display:grid;grid-template-rows:42px 18px;align-items:end;font-size:11px;color:var(--book);padding:0}
+.month-index button:disabled{color:var(--muted)}
+.month-index i{justify-self:center;width:60%;max-width:15px;height:var(--height);background:currentColor;border-radius:2px 2px 0 0}
+.month-index button:enabled:hover,.year-leaf button:focus-visible{color:var(--wax);background:var(--wash)}
+#app .home-accounts{background:var(--wash)}
+#app .home-account{border-bottom:1px dashed var(--rule)}
+#app .home-account .asset-mark{background:var(--paper);color:var(--book);border:1px solid var(--rule)}
+#app .capital-equation{border-top:3px double var(--rule)}
+#app .capital-delta{margin-top:8px;flex-wrap:wrap}
+#app .capital-range button.active,#app .review-range-tabs button.active{background:var(--book);color:var(--paper)}
+#app .ledger-month-head{background:var(--wash);color:var(--book);border-block:1px solid var(--rule);padding:12px}
+.book-ratio{width:65px;height:6px;background:var(--flow-out);display:flex}
+.book-ratio i{display:block;height:100%;background:var(--flow-in)}
+#app .ledger-entry-row{border-bottom:1px dotted var(--rule)}
+#app .ledger-entry-row:is(:hover,.selected){background:var(--wash)}
+#app .ledger-entry-row time{color:var(--book);font-variant-numeric:tabular-nums}
+#app .entry-main .entry-amount-input{background:var(--wash);border:1px solid var(--rule);color:var(--book)}
+.stub{background:var(--wash);padding:19px 18px 24px;color:var(--book);font-size:13px;display:grid;gap:10px}
+.stub header{border-bottom:1px dashed var(--book);padding-bottom:12px}
+.stub header span{font-weight:600;transform:rotate(-6deg);border:3px double currentColor;color:var(--wax);padding:2px 7px}
+.stub strong{font-size:28px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stub strong small{font-size:12px}
+.stub p{margin:0;border-top:1px dotted var(--rule);padding-top:8px}
+.stub p span{flex:none}
+.stub p b{overflow-wrap:anywhere;text-align:right}
+#app .review-day-panel{border-top:4px solid var(--book)}
+#app .review-day-note-editor textarea{padding:0 10px;line-height:28px;min-height:112px;background:repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px);border:none;border-radius:0;font-size:14px}
+.note-date{float:right;font-size:12px;color:var(--wax)}
+#app .review-summary-cell,#app .data-summary-strip,#app .position-summary-strip{background:var(--wash);border-color:var(--rule)}
+#app .review-day.selected{outline:2px solid var(--book);outline-offset:-2px}
+#app .me-group h3{color:var(--book);border-bottom:1px dashed var(--rule);padding-bottom:10px}
+#app .me-group{border-top:4px solid var(--book);padding:16px}
+#app .me-group:nth-child(2){border-top-color:var(--wax)}
+#app .data-summary-strip strong{color:var(--book);font-size:21px}
+.holding-band{display:flex;flex-wrap:wrap;gap:8px 18px;padding:14px 20px;font-size:12px}
+.holding-band i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}
+html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;color:#422416;border-radius:6px}
+.ledger-etch{width:90%;max-height:140px;min-height:0;flex:0 1 140px;margin:auto;align-self:center;color:var(--book);opacity:.86}
+[data-theme="mist"] .ledger-etch{color:#efd9a7}
+@media(max-height:825px){.ledger-etch{display:none}}
+@media(max-width:1020px){
+  .entry-layout .entry-aside{padding-top:0;border:0}
+  .stub{grid-template-columns:1fr auto;align-items:center;padding:12px;gap:8px}
+  .stub header,.stub p{grid-column:1/-1}
+  .stub strong{font-size:18px}
+}
+.pay-progress{color:var(--book);margin:16px 0;font-size:13px}
+.pay-progress progress{flex:1;min-width:0;accent-color:var(--book)}
+#app .debt-plan-hero{background:var(--wash)}
+#app .debt-step{border-bottom:1px dashed var(--rule)}
+@media(prefers-reduced-motion:no-preference){
+  .month-index i{transform-origin:bottom;animation:print-month .32s ease-out}
+  .stub header span{animation:stamp-in .28s ease-out}
+  @keyframes print-month{from{transform:scaleY(.15)}}
+  @keyframes stamp-in{from{opacity:0;transform:rotate(-14deg) scale(1.35)}}
+}
+@media(max-width:760px){
+  html #app .folio{font-size:20px!important;gap:8px}
+  html #app .folio>span{width:23px;height:30px;font-size:11px!important}
+  .balance-copy .overview-balance-value{font-size:clamp(26px,8.9vw,44px)}
+  .book-ratio{display:none}
+  .year-leaf{flex-basis:100%;border-top:1px dashed var(--rule)}
+  .month-index button{grid-template-rows:32px 18px}
+  .month-index{background-size:100% 33px}
+  #app .ledger-month-head{flex-wrap:wrap}
+  #app .me-settings{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -4654,6 +4769,24 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
       </button>
     </nav>
     <button class="rail-entry-btn" @click="setActiveTab('quick')"><span>＋</span>记一笔</button>
+    <svg class="ledger-etch" viewBox="0 0 220 142" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 账页、书签、钢笔和叠放的硬币 -->
+      <g transform="translate(12 50) rotate(-10 75 40) skewX(12)">
+        <path d="M0 4Q34-4 66 7Q96-4 132 4V76Q96 68 66 79Q34 68 0 76ZM0 4l-5 2v76q42-8 71 2 31-10 71-2V6l-5-2M66 7v72"/>
+        <path d="M5 8q26-5 56 2m10 0q25-6 56-2M8 18q26-5 50 1M8 27q26-5 50 1M8 36q26-5 50 1M8 45q26-5 50 1M8 54q26-5 50 1M8 63q26-5 50 1M40 15v46m36-41q24-6 47-2m-47 11q24-6 47-2m-47 11q24-6 47-2m-47 11q24-6 47-2m-47 11q24-6 47-2m-47 11q24-6 47-2" opacity=".6"/>
+        <path d="M95 71v22l5-6 5 5V70Z" fill="currentColor"/>
+        <path d="M12 24h11m-11 9h17m16-9h8m-8 9h5M13 51h15m-15 9h8m24-10h9"/>
+      </g>
+      <g transform="translate(113 79) rotate(-42)">
+        <path d="m0 0 15-6 10 2v8l-10 2ZM0 0h13M25-4q68-5 75 0v8q-7 5-75 0Zm4 0v8m41-9v10m4-10v10m-31-8h24"/>
+        <circle cx="14" r="1.6"/><path d="M79-3h17v3H79Z" fill="currentColor"/>
+      </g>
+      <g transform="translate(189 96)">
+        <ellipse rx="19" ry="7"/><ellipse rx="14" ry="4.5"/>
+        <path d="M-19 0v20a19 7 0 0 0 38 0V0M-19 5a19 7 0 0 0 38 0M-19 10a19 7 0 0 0 38 0M-19 15a19 7 0 0 0 38 0"/>
+      </g>
+      <path d="M42 18v14m-7-7h14m9-15v8m-4-4h8m135 47v13m-6-6h12"/>
+    </svg>
     <div class="terminal-rail-meta">
       <p><span :class="['sync-dot',{syncing,stale:!syncing&&lastChangeAt>lastSyncedAt}]"></span> 数据状态</p>
       <strong>{{ syncStatus }}</strong>
@@ -4680,7 +4813,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
   <section id="overview" class="panel overview-dashboard section-records section-stats section-data" v-show="activeTab==='overview'">
     <header class="overview-dashboard-head">
       <div class="overview-dashboard-title">
-        <h1>我的投资</h1>
+        <h1 class="folio"><span aria-hidden="true">01</span>投资总账</h1>
         <p class="hint">{{ overviewLastUpdated }}</p>
       </div>
       <div class="overview-dashboard-actions">
@@ -4695,7 +4828,8 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
     <div class="overview-statement">
       <div class="overview-wealth">
         <div class="home-hero">
-          <p class="overview-balance-label">{{ entries.length?'到今天，你一共'+(homeProfit>=0?'赚了':'亏了'):'记下第一笔，就能看到赚了还是亏了' }}</p>
+          <div class="balance-copy">
+          <p class="overview-balance-label">{{ entries.length?'累计'+(homeProfit>=0?'赚了':'亏了'):'从第一笔投入开始' }}</p>
           <div v-if="!entries.length" class="home-start">
             <p>投了多少、取回多少、现在值多少，记下来就知道。不用注册，账本保存在这台设备上。</p>
             <button type="button" class="btn btn-primary" @click="setActiveTab('quick')">记第一笔</button>
@@ -4705,6 +4839,18 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
             <strong :class="['privacy-number',homeProfit>=0?'text-gain':'text-loss']">{{ fmtPct(homeROI*100,1) }}</strong>
             <span>相对总投入</span>
           </p>
+          </div>
+          <section class="year-leaf" aria-label="按月查看明细">
+            <header><button type="button" aria-label="上一年" :disabled="!yearIndex" @click="journalYear=bookYears[yearIndex-1]">‹</button>
+              <b>{{ activeYear }} 年 · {{ yearCount }} 笔</b>
+              <button type="button" aria-label="下一年" :disabled="yearIndex===bookYears.length-1" @click="journalYear=bookYears[yearIndex+1]">›</button>
+            </header>
+            <div class="month-index">
+              <button type="button" v-for="m in journalMonths" :key="m.key" :disabled="!m.count" @click="openMonth(m.key)"
+                :title="m.title" :aria-label="m.title"><i :style="{'--height':m.height}"></i>{{ m.month }}</button>
+            </div>
+            <small>{{ yearCount?'按月看明细 · 柱高表示笔数':'记账后，这里会显示每月笔数' }}</small>
+          </section>
           <p class="overview-untracked" v-if="!useHoldingsValue&&accountSummary.unvalued.length">
             <span>{{ accountSummary.unvalued.length }} 个账户还没填现在值多少，先按本金算，所以盈亏还不准。</span>
             <button class="text-command" @click="openBalance(accountRows.find(row=>row.name===accountSummary.unvalued[0]))">去填 →</button>
@@ -4862,7 +5008,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
     <button type="button" class="back-home" @click="setActiveTab('overview')">‹ 首页</button>
     <header class="position-page-head">
       <div>
-        <h2>持仓工作台</h2>
+        <h2 class="folio"><span aria-hidden="true">06</span>持仓明细</h2>
         <p class="hint">先看仓位与盈亏，再进入单项核对成本、记录或继续交易。</p>
       </div>
       <div class="position-head-actions">
@@ -4878,6 +5024,9 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
       <div><span>收益率</span><strong class="privacy-number" :style="{color:posSummary.pl>=0?'var(--gain)':'var(--loss)'}">{{ fmtPct(posSummary.plPct,1) }}</strong></div>
     </div>
 
+    <div v-if="!showcaseMode&&holdingAllocation.length" class="holding-band" aria-label="各类资产占全部持仓市值的比例">
+      <span v-for="a in holdingAllocation" :key="a.label"><i :style="{background:a.color}"></i>{{ a.label }} {{ fmtPct(a.pct,1) }}</span>
+    </div>
     <nav class="position-filter-bar" aria-label="持仓市场筛选">
       <span>市场</span>
       <button :class="['position-filter',{active:posMarket===''}]" @click="posMarket='';selectedPositionId=''">全部</button>
@@ -5017,7 +5166,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
     <button type="button" class="back-home" @click="setActiveTab('overview')">‹ 首页</button>
     <header class="position-page-head">
       <div>
-        <h2>借款</h2>
+        <h2 class="folio"><span aria-hidden="true">07</span>借款计划</h2>
         <p class="hint">还欠多少、接下来要付什么、按现在的速度到期时够不够。</p>
       </div>
       <div class="position-head-actions">
@@ -5098,6 +5247,10 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
           全靠工资还清每期要 {{ fmt(debtPayday.needPerPayday) }}（含每月利息 {{ fmt(debtPayday.monthlyInterest) }}），你设的 {{ fmt(debtPayday.monthlyPlan) }} 不够 —— 差的部分只能续贷或另找来源，要续贷就提前问银行。
         </p>
         <p class="debt-plan-note" v-else-if="!debtPayday.monthlyPlan">在「还款计划」里填每月能拿出多少，下面会算出到每个到期日还差多少。</p>
+        <div v-if="!showcaseMode&&debtSummary.progressPct!=null" class="pay-progress">
+          已还本金 {{ fmtPct(debtSummary.progressPct,1) }}
+          <progress aria-label="已还本金比例" max="100" :value="debtSummary.progressPct"></progress>
+        </div>
         <div class="debt-steps">
           <div class="debt-step-head"><span>到期日</span><span>贷款</span><span>之前的发薪日</span><span>到这天累计要还</span><span>按计划能还</span><span>还差</span></div>
           <div v-for="st in debtPayday.steps" :key="st.loanId" class="debt-step">
@@ -5187,7 +5340,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
 
   <section class="panel section-records section-not-stats section-not-data quick-add-panel entry-panel" v-show="activeTab==='quick'">
     <header class="entry-page-head">
-      <h2>记一笔</h2>
+      <h2 class="folio"><span aria-hidden="true">03</span>记账凭据</h2>
       <div class="entry-head-actions">
         <button type="button" class="btn btn-ghost btn-sm" @click="c2c.open?closeC2C():openC2C()">{{ c2c.open?'收起截图导入':'截图导入' }}</button>
       </div>
@@ -5394,6 +5547,13 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
       </div>
 
       <aside class="entry-aside" aria-label="说明与最近记录">
+        <section class="stub" v-if="activeTab==='quick'">
+          <header><b>凭据预览</b><span>未入账</span></header>
+          <div>{{ form.date||'日期待填' }}　{{ form.time }}</div>
+          <strong :key="quickAction" class="privacy-number">{{ fmt((quickAction==='buy'||quickAction==='sell'?tradeAmountPreview:isFxCash?form.sourceAmount:form.amount)||0) }} <small>{{ isFxCash?'CNY':form.currency }}</small></strong>
+          <p><span>{{ quickActionInfo.label }}</span><b>{{ form.exchange||'未填账户' }}{{ quickAction==='transfer'?' → '+(form.toExchange||'待填'):'' }}</b></p>
+          <p v-if="quickAction==='deposit'||quickAction==='withdraw'"><span>{{ quickAction==='deposit'?'来源':'去向' }}</span><b>{{ (quickAction==='deposit'?fundSourceLabel(form.fundSource):destinationLabel(form.destination))||'待选' }}</b></p>
+        </section>
         <div class="entry-aside-block">
           <h3>{{ quickActionInfo.title }}</h3>
           <p>{{ quickActionInfo.desc }}</p>
@@ -5423,7 +5583,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
   <section id="sync" class="panel section-records section-not-stats section-not-data data-center" v-show="activeTab==='data'">
     <header class="data-center-head">
       <div>
-        <h2>我的</h2>
+        <h2 class="folio"><span aria-hidden="true">05</span>账本设置</h2>
         <p class="hint">账号、功能开关、外观，以及账本的导入、导出和恢复。</p>
       </div>
       <div class="data-state">
@@ -5661,7 +5821,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
   <section id="records" class="panel section-records section-not-stats section-not-data ledger-panel" v-show="activeTab==='records'">
     <div class="ledger-page-head">
       <div>
-        <h2>明细</h2>
+        <h2 class="folio"><span aria-hidden="true">02</span>流水明细</h2>
         <p class="hint">
           <span class="ledger-desktop-copy">按时间阅读每一笔资金与交易，选择记录后在右侧查看和修改。</span>
           <span class="ledger-mobile-copy">按时间查看每一笔资金与交易，点击卡片即可修改。</span>
@@ -5738,6 +5898,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
               <span>{{ g.visibleEntries.length }} 笔记录</span>
             </div>
             <div class="ledger-month-totals">
+              <span class="book-ratio" v-if="!showcaseMode&&g.inTotal+g.outTotal>0" aria-hidden="true"><i :style="{width:(100*g.inTotal/(g.inTotal+g.outTotal))+'%'}"></i></span>
               <span>入 <b class="text-flow-in">{{ fmt(g.inTotal) }}</b></span>
               <span>出 <b class="text-flow-out">{{ fmt(g.outTotal) }}</b></span>
               <span>净 <b :style="{color:g.net>=0?'var(--blue)':'var(--red)'}">{{ (g.net>=0?'+':'')+fmt(g.net) }}</b></span>
@@ -5971,7 +6132,7 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
   <section id="review" class="panel section-stats section-not-records section-not-data" v-show="activeTab==='review'">
     <div class="panel-header review-head">
       <div>
-        <h2>近期复盘</h2>
+        <h2 class="folio"><span aria-hidden="true">04</span>复盘手记</h2>
         <p class="hint">{{ reviewScopeText }} · 只分析当前窗口，旧数据仍完整保留</p>
       </div>
       <div class="review-range-controls">
@@ -6064,7 +6225,8 @@ html[data-theme="neon"]{--muted-foreground:219 6% 64%;--dim:hsl(219 5% 55%)}
         </template>
 
         <div class="review-day-note-editor">
-          <p class="review-day-subhead">当日复盘</p>
+          <div class="note-date">{{ reviewSelectedDate }}</div>
+          <p class="review-day-subhead">当日复盘 · {{ reviewDayNote.length }} 字</p>
           <textarea class="form-input" v-model="reviewDayNote" placeholder="当时为什么这样操作？结果是否符合原计划？" rows="3"></textarea>
           <div class="review-day-note-actions">
             <small>{{ reviewDayNoteSavedAt||'笔记跟着账本保存，不会修改记录数据' }}</small>
@@ -7227,7 +7389,7 @@ function t(key,params){
 
 createApp({
 setup(){
-  const APP_VERSION='v2026.12.03-3'
+  const APP_VERSION='v2026.12.12-1'
   const entries=ref([])
   const deletedIds=ref({}) // 墓碑：{已删除记录id: 删除时间ms}，用于让删除能跨同步生效
   const deletedPositionIds=ref({})
@@ -7353,7 +7515,7 @@ setup(){
   }
 
   const THEME_K='touji_theme_v2'
-  const THEMES=[{key:'mist',label:'经典',meta:'#faf9f7'},{key:'neon',label:'霓虹',meta:'#07080b'},{key:'sky',label:'晴空',meta:'#cfe6f8'}]
+  const THEMES=[{key:'mist',label:'经典',meta:'#f1ebe1'},{key:'neon',label:'霓虹',meta:'#07080b'},{key:'sky',label:'晴空',meta:'#cfe6f8'}]
   const theme=ref(THEMES.some(item=>item.key===document.documentElement.dataset.theme)?document.documentElement.dataset.theme:'mist')
   const themeLabel=computed(()=>(THEMES.find(item=>item.key===theme.value)||THEMES[0]).label)
   const themeMeta=document.querySelector('meta[name="theme-color"]')
@@ -8324,13 +8486,16 @@ setup(){
   // brown) would all but vanish, so they are drawn one step lighter. Only the
   // built-in values are swapped; a colour the user picked is shown as picked.
   const NEON_COLORS={'rgba(22,24,28,.86)':'rgba(233,234,237,.86)','rgba(30,75,59,.9)':'rgba(92,199,154,.9)','rgba(58,90,128,.9)':'rgba(127,156,196,.9)','rgba(140,109,79,.9)':'rgba(196,160,121,.9)','rgba(90,100,130,.85)':'rgba(140,150,185,.85)','rgba(74,122,104,.85)':'rgba(110,170,145,.85)'}
+  const BOOK_COLORS={'rgba(22,24,28,.86)':'#473025','rgba(30,75,59,.9)':'#95603a','rgba(74,122,104,.85)':'#c18d50'}
   function assetColor(type){
     const color=assetCfg.colors[normalizeAssetType(type)]||assetCfg.colors['']
+    if(theme.value==='mist')return BOOK_COLORS[color]||color
     return theme.value==='neon'?(NEON_COLORS[color]||color):color
   }
   const POS_PIE_LIGHT=['#1e4b3b','#3a5a80','#8c6d4f','#16181c','#4a7a68']
   const POS_PIE_NEON=['#5cc79a','#7f9cc4','#c4a079','#e9eaed','#6eaa91']
-  function posPieColors(){return theme.value==='neon'?POS_PIE_NEON:POS_PIE_LIGHT}
+  const POS_PIE_BOOK=['#623921','#c18d50','#7f6555','#3c2b24','#ad6842']
+  function posPieColors(){return theme.value==='mist'?POS_PIE_BOOK:theme.value==='neon'?POS_PIE_NEON:POS_PIE_LIGHT}
   const platformSuggestions=computed(()=>{
     const preset=getPlatforms(form.assetType)
     const used=allExchanges.value.filter(ex=>!preset.includes(ex))
@@ -9050,7 +9215,7 @@ setup(){
     key:r.key,label:r.key.slice(0,4)+' 年 '+Number(r.key.slice(5))+' 月',count:r.count,
     inTotal:r.inTotal,outTotal:r.outTotal,net:r.inTotal-r.outTotal
   })))
-  const overviewAllocation=computed(()=>{
+  const holdingAllocation=computed(()=>{
     const grouped=new Map()
     allPositionRows.value.forEach(p=>{
       const label=normalizeAssetType(p.assetType)||'未分类'
@@ -9061,8 +9226,34 @@ setup(){
     return[...grouped.entries()]
       .map(([label,value])=>({label,value,pct:value/total*100,color:assetColor(label)}))
       .sort((a,b)=>b.value-a.value)
-      .slice(0,5)
   })
+  const overviewAllocation=computed(()=>holdingAllocation.value.slice(0,5))
+  // 按自然年索引所有类型的记录。与金额走势分开，隐藏金额时也能翻到原始记录。
+  const journalYear=ref('')
+  const bookYears=computed(()=>[...new Set([...allYears.value,debtToday.value.slice(0,4)])].sort())
+  const activeYear=computed(()=>bookYears.value.includes(journalYear.value)?journalYear.value:(allYears.value[0]||debtToday.value.slice(0,4)))
+  const yearIndex=computed(()=>bookYears.value.indexOf(activeYear.value))
+  const journalMonths=computed(()=>{
+    const counts=new Map()
+    for(const e of entries.value){
+      const key=String(e.date||'').slice(0,7)
+      counts.set(key,(counts.get(key)||0)+1)
+    }
+    const months=Array.from({length:12},(_,i)=>{
+      const month=i+1,key=activeYear.value+'-'+String(month).padStart(2,'0')
+      const count=counts.get(key)||0
+      return {month,key,count,title:month+' 月 · '+count+' 笔'}
+    })
+    const peak=Math.max(1,...months.map(m=>m.count))
+    return months.map(m=>({...m,height:m.count?Math.max(7,Math.round(100*m.count/peak))+'%':'2px'}))
+  })
+  const yearCount=computed(()=>journalMonths.value.reduce((sum,m)=>sum+m.count,0))
+  function openMonth(key){
+    clearFilters()
+    filters.year=key.slice(0,4)
+    filters.month=key
+    setActiveTab('records')
+  }
   const overviewLastUpdated=computed(()=>{
     const timestamps=[...entries.value,...positions.value].map(item=>{
       const numeric=Number(item.updatedAt)
@@ -11399,7 +11590,7 @@ setup(){
     serverAutoSync.dispose()
   })
 
-  return{c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeTagClass,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
+  return{holdingAllocation,journalYear,bookYears,activeYear,yearIndex,journalMonths,yearCount,openMonth,c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeTagClass,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
     APP_VERSION,updateReady,reloadForUpdate,typeLabel,plColors,setPlColors,showAllActions,visibleQuickActions,recentAccounts,recentEntries,quickMoreSummary,showCounterparty,LABEL_ICONS,quickHasAmount,visibleDestinations,monthInvested,accountRows,accountSummary,useHoldingsValue,homeValue,homeProfit,homeROI,balanceForm,openBalance,saveBalance,featureOn,setFeature,mobileTabs,railTabs,navActive,entries,sortedEntries,snapshots,importBatches,period,statTab,activeTab,workspaceTabs,setActiveTab,theme,themeLabel,THEMES,setTheme,showFilters,editingEntry,showSync,dataView,dataViews,showcaseMode,toggleShowcase,trendChart,posPieChart,assetColor,posPieColors,toast,form,filters,rules,syncCfg,syncStatus,syncProvider,serverAccount,serverAccountLabel,orbitAuthRequired,guestMode,continueAsGuest,accountReady,sessionGuardMessage,orbitLoginUrl,serverAdmin,serverRemote,serverLocalSummary,serverRemoteSummary,serverMigrationOpen,serverAutoSyncEnabled,cloudReady,cloudStatusLabel,submitServerAuth,openServerComparison,closeServerMigration,uploadLocalToServer,downloadServerToLocal,mergeServerAccounts,logoutServerAccount,loadServerAdmin,createServerInvitation,copyServerInvitation,toggleServerUser,revokeServerInvitation,formatAdminDate,adminInvitationStatus,reviewNote,reviewSavedAt,reviewChecklist,reviewDayNote,reviewDayNoteSavedAt,reviewView,reviewViews,
     importPreview,importPreviewRows,importMergeRows,importAfterStats,cancelImportPreview,confirmImportMerge,confirmImportOverwrite,
     syncPreview,syncPreviewRows,cancelSyncPreview,confirmSyncMerge,confirmSyncForcePush,syncing,lastSyncedAt,lastChangeAt,
