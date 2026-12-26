@@ -463,38 +463,6 @@ html[data-pl="intl"]{--gain:var(--green);--loss:var(--red)}
 
 /* ===== MOBILE RECORD CARDS ===== */
 .record-cards{display:none}
-.record-card{
-  background:var(--card);border:1px solid var(--border);border-radius:14px;
-  padding:14px;margin-bottom:8px;position:relative;
-  transition:border-color .15s;cursor:pointer;
-}
-.record-card:active{border-color:var(--border-light)}
-.record-card.row-matched{border-color:rgba(45,181,160,.25);background:rgba(45,181,160,.04)}
-.record-card.row-unmatched{opacity:.35}
-.record-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.record-card-date{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.record-card-tag{
-  display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
-}
-.record-card-tag.tag-in{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.2)}
-.record-card-tag.tag-out{background:var(--green-dim);color:var(--green);border:1px solid rgba(52,211,153,.2)}
-.record-card-tag.tag-buy{background:rgba(96,165,250,.15);color:#60a5fa;border:1px solid rgba(96,165,250,.2)}
-.record-card-tag.tag-sell{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.2)}
-.record-card-tag.tag-transfer{background:var(--surface-quiet);color:var(--muted);border:1px dashed var(--border)}
-.record-card-amount{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:4px}
-.record-card-rate{font-size:12px;color:var(--dim);margin-bottom:10px}
-.record-card-bottom{display:flex;justify-content:space-between;align-items:center}
-.record-card-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;min-width:0}
-.record-card-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.record-card-exchange{
-  background:rgba(0,0,0,.04);padding:2px 8px;border-radius:6px;font-weight:600;
-}
-.record-card-del{
-  color:var(--dim);font-size:13px;padding:8px 12px;border-radius:8px;
-  transition:color .15s,background .15s;flex-shrink:0;min-height:44px;min-width:44px;
-  display:inline-flex;align-items:center;justify-content:center;
-}
-.record-card-del:active{color:var(--red);background:var(--red-dim)}
 
 /* ===== TAGS & RECORD DETAIL ===== */
 .tag-strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -711,7 +679,6 @@ html[data-pl="intl"]{--gain:var(--green);--loss:var(--red)}
   .detail-grid{grid-template-columns:repeat(2,1fr)}
   /* compact sync hint + card meta */
   .form-group .hint{font-size:12px;line-height:1.4}
-  .record-card-rate{font-size:12px}
   /* hide sections based on mobile tab */
   .app.mob-tab-records .section-not-records,
   .app.mob-tab-stats .section-not-stats,
@@ -1021,7 +988,6 @@ tbody tr:nth-child(even) td{background:rgba(0,0,0,.01)}
   border-radius:var(--radius-sm);background:#FFFFFF;box-shadow:none;
 }
 .chart-wrap{border:1px solid var(--border);border-radius:var(--radius);background:#FFFFFF;padding:10px}
-.record-card{border-radius:var(--radius);background:#FFFFFF;box-shadow:0 2px 8px var(--shadow)}
 .mobile-tabs{border-top:1px solid var(--border);background:rgba(255,255,255,.95)}
 .mobile-tabs-inner{max-width:520px;margin:0 auto}
 .mob-tab{border-radius:var(--radius-sm)}
@@ -1514,7 +1480,7 @@ button,input,select,textarea{letter-spacing:0}
 .form-input::placeholder{color:var(--dim)}
 .form-input[readonly]{color:var(--muted)}
 select.form-input{background-color:var(--input-bg)}
-.chip,.pill,.tag-chip,.record-card-tag,.batch-badge,.import-status{
+.chip,.pill,.tag-chip,.batch-badge,.import-status{
   border-radius:6px;
 }
 .chip{padding:5px 9px;background:var(--card);border-color:var(--border);color:var(--muted)}
@@ -1650,7 +1616,7 @@ tbody tr:nth-child(even) td{background:rgba(255,255,255,.012)}
 tr:hover td,tbody tr:nth-child(even):hover td{background:var(--overlay-hover)}
 td input,td select{min-height:31px;padding:5px 7px}
 .chart-wrap,.compare-card,.cashflow-card,.behavior-metric,.filtered-stats,.fs-cell,
-.import-summary-cell,.import-impact,.detail-cell,.insight-panel,.record-card{
+.import-summary-cell,.import-impact,.detail-cell,.insight-panel{
   border-color:var(--border);
   border-radius:var(--radius);
   background:var(--card);
@@ -1669,8 +1635,6 @@ td input,td select{min-height:31px;padding:5px 7px}
 .month-detail{border-top-color:var(--border);background:var(--surface-quiet)}
 .month-ledger-title strong{font-family:'JetBrains Mono',monospace;font-size:14px}
 .ledger-toolbar{grid-template-columns:118px 160px 140px minmax(220px,1fr) auto}
-.record-card{border-radius:var(--radius);padding:12px}
-.record-card-exchange{background:var(--overlay-hover)}
 .modal-mask{background:var(--backdrop);backdrop-filter:blur(5px);align-items:center;padding:18px}
 .modal-box,.import-preview-box{
   width:min(680px,100%);
@@ -2471,7 +2435,7 @@ tr:hover td,tbody tr:nth-child(even):hover td{background:var(--surface-quiet)}
 .month-ledger-summary{min-height:60px;padding:13px 16px}
 .month-detail{background:var(--surface-quiet)}
 .chart-wrap,.compare-card,.cashflow-card,.behavior-metric,.filtered-stats,.fs-cell,
-.import-summary-cell,.import-impact,.detail-cell,.insight-panel,.record-card{
+.import-summary-cell,.import-impact,.detail-cell,.insight-panel{
   background:var(--card);
   border-color:var(--border);
 }
@@ -2544,7 +2508,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .hero,.summary-wrap,.overview-grid,.quick-add-panel,#positions,#records,#review,#data-safe{
   animation:toujiViewIn .26s cubic-bezier(.2,.75,.3,1) both;
 }
-.overview-row,.month-ledger-row,.record-card,.review-recent-row{
+.overview-row,.month-ledger-row,.review-recent-row{
   transition:background .16s,border-color .16s,transform .16s,box-shadow .16s;
 }
 .overview-row:hover,.review-recent-row:hover{transform:translateX(2px)}
@@ -4728,6 +4692,87 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
   #app .ledger-month-head{flex-wrap:wrap}
   #app .me-settings{grid-template-columns:minmax(0,1fr)}
 }
+/* 首页：两栏各自排，内容多少不会互相撑出空白；手机上按「盈亏、账户、这个月、借款、走势」排成一列。 */
+.home-board{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:14px;margin-bottom:14px}
+.home-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+#app .home-board :is(.overview-wealth,.overview-allocation,.overview-module),#app .home-recent{
+  margin:0;padding:18px 20px;border:1px solid var(--border);border-radius:var(--home-radius,10px)!important;box-shadow:none;min-height:0}
+#app .home-board .overview-wealth{justify-content:flex-start}
+#app .home-board .home-curve{flex:1}
+#app .home-curve .capital-curve{flex:1;min-height:190px;margin-bottom:0}
+#app .home-curve .capital-curve-head{margin-top:0}
+#app .home-accounts{flex:1}
+#app :is(.home-month,.home-recent) .panel-header{padding:0 0 12px;margin:0 0 6px;align-items:center}
+#app :is(.home-more,.home-recent) .overview-row{padding-inline:0;min-height:58px}
+#app .home-board .home-more{padding-block:4px}
+#app .home-more .overview-row{grid-template-columns:32px minmax(0,1fr) auto 12px}
+#app .home-more .asset-mark svg{width:17px;height:17px}
+html[data-theme="neon"] #app{--home-radius:0px}
+html[data-theme="sky"] #app{--home-radius:16px}
+.month-bars{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;width:100%}
+.month-index .month-bars i{width:34%;max-width:9px;background:var(--flow-in)}
+.month-index .month-bars i.out,.month-key i.out{background:var(--flow-out)}
+.year-leaf small.month-key{display:flex;justify-content:center;gap:12px}
+.month-key i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:2px;background:var(--flow-in)}
+#app .home-more .ledger-row-arrow{grid-column:4}
+.month-card .arrow.open{transform:rotate(90deg)}
+#app :is(.home-accounts .overview-allocation-head h2,.home-month h2,.home-recent h2){font-size:16px;font-weight:600}
+#app .overview-dashboard-head{padding-inline:0}
+#app .home-recent .text-command,#app .home-month .text-command{padding-inline:0}
+#app .terminal-rail-meta>strong{justify-self:start;text-align:left}
+#app .terminal-rail-meta{padding:12px}
+html[data-theme="mist"] #app .ledger-type.type-out{background:hsl(33 60% 40%/.1);border-color:hsl(33 60% 40%/.3)}
+.inline-select>span{white-space:nowrap}
+.debt-rule{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.debt-month-bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:6px}
+.debt-month-bar{display:grid;grid-template-rows:16px 84px 20px;justify-items:center;text-align:center}
+.debt-month-bar small{font-size:11px;color:var(--muted);white-space:nowrap}
+.debt-month-bar span{display:flex;align-items:flex-end;width:100%;max-width:34px;height:84px;border-bottom:1px solid var(--rule)}
+.debt-month-bar i{display:block;width:100%;background:var(--rule);border-radius:2px 2px 0 0}
+.debt-month-bar.floor i{background:var(--flow-out)}
+.debt-month-bar.goal i{background:var(--book)}
+.debt-month-bar b{font-size:12px;font-weight:500;color:var(--muted);align-self:end}
+.debt-history-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.debt-history-more{min-height:44px}
+#app .debt-history-filter .form-input{min-width:0;padding-inline:10px 24px;font-size:13px;background-position:right 8px center}
+.hidden-trades{margin:12px 28px 0;font-size:12px;color:var(--muted)}
+/* 明细：记录和统计分开 */
+.records-switch{display:flex;gap:22px;padding:0 28px;border-bottom:1px solid var(--rule)}
+.records-switch button{min-height:44px;padding:0 2px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);font-size:14px;font-weight:600}
+.records-switch button:hover{color:var(--text)}
+.records-switch button.active{color:var(--book);border-bottom-color:var(--book)}
+.records-stats{padding:20px 28px 28px}
+.records-list .ledger-filter-shell{margin-top:14px}
+#app .ledger-month{padding-top:12px}
+#app .ledger-month+.ledger-month{margin-top:0;border-top:0}
+#app .ledger-month-head{min-height:0;padding:8px 12px;align-items:center}
+#app .ledger-entry-row{min-height:54px;padding-block:6px}
+.month-group-net small{display:block;font-size:11px;font-weight:500;color:var(--muted);text-align:right}
+@media(max-width:900px){
+  .home-board{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+  .home-col{display:contents}
+  #app .home-now{order:1}#app .home-accounts{order:2;flex:none}#app .home-month{order:3}#app .home-more{order:4}#app .home-board .home-curve{order:5;flex:none}
+  #app .home-curve .capital-curve{flex:none;height:150px;min-height:0}
+}
+@media(max-width:760px){
+  #app .home-board :is(.overview-wealth,.overview-allocation,.overview-module),#app .home-recent{padding:14px}
+  #app .home-board .home-more{padding-block:2px}
+  #app .home-recent .overview-row:nth-child(n+4){display:none}
+  .month-card{margin-bottom:8px;border:1px solid var(--rule);border-radius:var(--home-radius,10px);overflow:hidden;background:var(--paper)}
+  #app .month-card .month-group-header-mobile{width:100%;min-height:52px;margin:0;padding:8px 12px;border:0;border-radius:0;background:var(--wash);color:var(--text);text-align:left}
+  .month-card .month-group-net{display:flex;align-items:baseline;gap:6px}
+  .record-line{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 12px;border-top:1px dotted var(--rule);text-align:left;color:var(--text)}
+  .record-line .ledger-type{align-self:start;margin-top:1px}
+  .records-switch{padding:0 2px}
+  .records-switch button{flex:1}
+  .records-stats{padding:14px 2px 4px}
+  .hidden-trades{margin:0 2px 12px}
+  .records-list .ledger-filter-shell{margin-bottom:12px}
+  #app .compare-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #app .cashflow-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .records-stats .panel-header{flex-wrap:nowrap;align-items:center}
+  .records-stats .panel-header h2{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -4791,8 +4836,8 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
       <p><span :class="['sync-dot',{syncing,stale:!syncing&&lastChangeAt>lastSyncedAt}]"></span> 数据状态</p>
       <strong>{{ syncStatus }}</strong>
       <div class="rail-meta-counts">
-        <span>{{ entries.length }} 条记录</span>
-        <span>{{ positions.length }} 个持仓</span>
+        <span>{{ listedEntries.length }} 条记录</span>
+        <span v-if="featureOn.positions">{{ positions.length }} 个持仓</span>
       </div>
     </div>
   </aside>
@@ -4825,8 +4870,9 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
         <input ref="jsonFile" type="file" accept=".json" hidden @change="importJSON">
       </div>
     </header>
-    <div class="overview-statement">
-      <div class="overview-wealth">
+    <div class="home-board">
+      <div class="home-col">
+      <div class="overview-wealth home-now">
         <div class="home-hero">
           <div class="balance-copy">
           <p class="overview-balance-label">{{ entries.length?'累计'+(homeProfit>=0?'赚了':'亏了'):'从第一笔投入开始' }}</p>
@@ -4847,27 +4893,15 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
             </header>
             <div class="month-index">
               <button type="button" v-for="m in journalMonths" :key="m.key" :disabled="!m.count" @click="openMonth(m.key)"
-                :title="m.title" :aria-label="m.title"><i :style="{'--height':m.height}"></i>{{ m.month }}</button>
+                :title="m.title" :aria-label="m.title"><span class="month-bars"><i :style="{'--height':m.inHeight}"></i><i class="out" :style="{'--height':m.outHeight}"></i></span>{{ m.month }}</button>
             </div>
-            <small>{{ yearCount?'按月看明细 · 柱高表示笔数':'记账后，这里会显示每月笔数' }}</small>
+            <small v-if="yearCount" class="month-key"><span><i></i>投入</span><span><i class="out"></i>取出</span><span>点月份看明细</span></small>
+            <small v-else>记账后，这里会显示每月投入和取出</small>
           </section>
           <p class="overview-untracked" v-if="!useHoldingsValue&&accountSummary.unvalued.length">
             <span>{{ accountSummary.unvalued.length }} 个账户还没填现在值多少，先按本金算，所以盈亏还不准。</span>
             <button class="text-command" @click="openBalance(accountRows.find(row=>row.name===accountSummary.unvalued[0]))">去填 →</button>
           </p>
-        </div>
-        <div class="capital-curve-head" v-if="capitalCurve.length>1">
-          <span>资金走势</span>
-          <div class="capital-range" role="group" aria-label="时间范围">
-            <button v-for="r in CAPITAL_RANGES" :key="r.key" :class="{active:capitalRange===r.key}"
-              @click="setCapitalRange(r.key)" :aria-pressed="capitalRange===r.key">{{ r.label }}</button>
-          </div>
-        </div>
-        <p class="capital-delta" v-if="capitalWindowDelta">
-          {{ capitalWindowDelta.label }}<b>投入 <span class="privacy-number">+{{ fmt(capitalWindowDelta.in) }}</span></b><b>取出 <span class="privacy-number">+{{ fmt(capitalWindowDelta.out) }}</span></b>
-        </p>
-        <div class="capital-curve" v-if="capitalCurve.length>1">
-          <canvas ref="capitalChart"></canvas>
         </div>
         <div class="capital-equation" v-if="entries.length">
           <div class="capital-equation-head"><span>怎么算的</span><code>现在值 + 已取出 − 总投入</code></div>
@@ -4879,6 +4913,23 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
           </div>
         </div>
       </div>
+      <div class="overview-wealth home-curve" v-if="capitalCurve.length>1">
+        <div class="capital-curve-head">
+          <span>资金走势</span>
+          <div class="capital-range" role="group" aria-label="时间范围">
+            <button v-for="r in CAPITAL_RANGES" :key="r.key" :class="{active:capitalRange===r.key}"
+              @click="setCapitalRange(r.key)" :aria-pressed="capitalRange===r.key">{{ r.label }}</button>
+          </div>
+        </div>
+        <p class="capital-delta" v-if="capitalWindowDelta">
+          {{ capitalWindowDelta.label }}<b>投入 <span class="privacy-number">+{{ fmt(capitalWindowDelta.in) }}</span></b><b>取出 <span class="privacy-number">+{{ fmt(capitalWindowDelta.out) }}</span></b>
+        </p>
+        <div class="capital-curve">
+          <canvas ref="capitalChart"></canvas>
+        </div>
+      </div>
+      </div>
+      <div class="home-col">
       <aside class="overview-allocation home-accounts">
         <div class="overview-allocation-head">
           <div><h2>账户</h2></div>
@@ -4905,103 +4956,50 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
           <span>记下第一笔投入后，账户会出现在这里。给它填上「现在值多少」，就能看到赚了还是亏了。</span>
         </div>
       </aside>
-    </div>
-  </section>
-
-  <div class="overview-grid" v-show="activeTab==='overview'">
-    <section class="panel overview-module" v-if="entries.length">
-      <div class="panel-header">
-        <div><h2>这个月</h2></div>
-        <button class="text-command" @click="setActiveTab('data')">{{ rules.monthlyCap>0?'改上限':'定个上限' }} <span>→</span></button>
-      </div>
-      <div class="month-cap">
-        <div class="month-cap-row"><span>投入</span><strong class="privacy-number">{{ fmt(monthInvested) }}</strong></div>
-        <template v-if="rules.monthlyCap>0">
-          <div class="allocation-track"><i :style="{width:Math.min(100,monthInvested/rules.monthlyCap*100)+'%',background:monthInvested>rules.monthlyCap?'var(--red)':'var(--text)'}"></i></div>
-          <div class="month-cap-row small"><span>给自己定的上限 <span class="privacy-number">{{ fmt(rules.monthlyCap) }}</span></span><span class="privacy-number">{{ monthInvested>rules.monthlyCap?'已超出 '+fmt(monthInvested-rules.monthlyCap):'还剩 '+fmt(rules.monthlyCap-monthInvested) }}</span></div>
-        </template>
-        <p v-else class="funding-note">给自己定一个每月投入上限，超过时记一笔会先提醒你。</p>
-      </div>
-    </section>
-    <section class="panel overview-module" v-if="featureOn.loans&&openLoans.length">
-      <div class="panel-header">
-        <div><h2>借款</h2></div>
-        <button class="text-command" @click="setActiveTab('debts')">查看 <span>→</span></button>
-      </div>
-      <div class="overview-rows">
-        <button class="overview-row" @click="setActiveTab('debts')">
-          <span class="asset-mark date-mark">{{ debtSummary.nextEvent?debtSummary.nextEvent.date.slice(5).replace('-','/'):'—' }}</span>
-          <span class="overview-row-main"><strong>{{ debtSummary.nextEvent?'要付 '+fmt(debtSummary.nextEvent.amount)+' 元':'近期没有要付的' }}</strong><small>最晚 {{ debtSummary.lastMaturity||'—' }} 到期</small></span>
-          <span class="overview-row-value"><strong class="privacy-number">{{ fmt(debtSummary.totalOwed) }}</strong><small>还欠</small></span>
-        </button>
-      </div>
-    </section>
-    <section class="panel overview-module overview-allocation" v-if="positions.length">
-      <div class="overview-allocation-head">
-        <div><h2>资产配置</h2></div>
-        <span>{{ positions.length }} 个持仓</span>
-      </div>
-      <div v-if="overviewAllocation.length" class="allocation-list">
-        <div v-for="item in overviewAllocation" :key="item.label" class="allocation-row">
-          <div class="allocation-meta">
-            <strong>{{ item.label }}</strong>
-            <span class="privacy-number">{{ fmt(item.value) }}</span>
-            <b>{{ fmtPct(item.pct,1) }}</b>
-          </div>
-          <div class="allocation-track"><i :style="{width:item.pct+'%',background:item.color}"></i></div>
+      <section class="overview-module home-month" v-if="entries.length">
+        <div class="panel-header">
+          <div><h2>这个月</h2></div>
+          <button class="text-command" @click="setActiveTab('data')">{{ rules.monthlyCap>0?'改上限':'定个上限' }} <span>→</span></button>
         </div>
-      </div>
-      <div v-else class="allocation-empty">
-        <strong>还没有可展示的持仓</strong>
-        <span>建立初始仓位或记录第一笔买入后，这里会自动形成资产配置。</span>
-      </div>
-    </section>
-    <section class="panel overview-module" v-if="positions.length">
-      <div class="panel-header">
-        <div><h2>主要持仓</h2></div>
-        <button class="text-command" @click="setActiveTab('positions')">查看全部 <span>→</span></button>
-      </div>
-      <div class="overview-rows" v-if="overviewTopPositions.length">
-        <button v-for="p in overviewTopPositions" :key="p.id" class="overview-row" @click="setActiveTab('positions')">
-          <span class="asset-mark">{{ (p.symbol||'?').slice(0,2) }}</span>
-          <span class="overview-row-main"><strong>{{ p.name||p.symbol }}</strong><small>{{ p.symbol }} · {{ p.assetType||'未分类' }}</small></span>
-          <span class="overview-row-value"><strong>{{ fmt(p.value) }}</strong><small :class="p.pl>=0?'text-gain':'text-loss'">{{ p.hasCost?(p.pl>=0?'+':'')+fmt(p.pl):'待补成本' }}</small></span>
+        <div class="month-cap">
+          <div class="month-cap-row"><span>投入</span><strong class="privacy-number">{{ fmt(monthInvested) }}</strong></div>
+          <template v-if="rules.monthlyCap>0">
+            <div class="allocation-track"><i :style="{width:Math.min(100,monthInvested/rules.monthlyCap*100)+'%',background:monthInvested>rules.monthlyCap?'var(--red)':'var(--text)'}"></i></div>
+            <div class="month-cap-row small"><span>给自己定的上限 <span class="privacy-number">{{ fmt(rules.monthlyCap) }}</span></span><span class="privacy-number">{{ monthInvested>rules.monthlyCap?'已超出 '+fmt(monthInvested-rules.monthlyCap):'还剩 '+fmt(rules.monthlyCap-monthInvested) }}</span></div>
+          </template>
+          <p v-else class="funding-note">给自己定一个每月投入上限，超过时记一笔会先提醒你。</p>
+        </div>
+      </section>
+      <section class="overview-module home-more" v-if="featureOn.loans||featureOn.positions">
+        <button v-if="featureOn.loans" type="button" class="overview-row" @click="setActiveTab('debts')">
+          <span class="asset-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" v-html="NAV_ICONS.debts"></svg></span>
+          <span class="overview-row-main"><strong>借款</strong><small v-if="!openLoans.length">还没有登记贷款</small><small v-else-if="debtSummary.nextEvent">{{ debtSummary.nextEvent.date.slice(5).replace('-','/') }} 要付 <span class="privacy-number">{{ fmt(debtSummary.nextEvent.amount) }}</span></small><small v-else>近期没有要付的</small></span>
+          <span class="overview-row-value" v-if="openLoans.length"><strong class="privacy-number">{{ fmt(debtSummary.totalOwed) }}</strong><small>还欠</small></span>
+          <span class="ledger-row-arrow" aria-hidden="true">›</span>
         </button>
-      </div>
-      <div class="empty-block" v-else><strong>还没有持仓</strong><span>从「记一笔」添加第一笔买入，或在持仓页手动建立初始仓位。</span></div>
-    </section>
-    <section class="panel overview-module" v-else>
-      <div class="panel-header">
-        <div><h2>每月投入和取出</h2></div>
-        <button class="text-command" @click="setActiveTab('records')">查看统计 <span>→</span></button>
-      </div>
-      <div class="overview-rows" v-if="overviewMonths.length">
-        <button v-for="m in overviewMonths" :key="m.key" class="overview-row" @click="setActiveTab('records')">
-          <span class="asset-mark">{{ m.key.slice(5) }}</span>
-          <span class="overview-row-main"><strong>{{ m.label }}</strong><small>{{ m.count }} 笔</small></span>
-          <span class="overview-row-value">
-            <strong class="privacy-number" :class="m.net>0?'text-flow-in':m.net<0?'text-flow-out':''">{{ m.net>0?'净投入 ':m.net<0?'净取出 ':'持平 ' }}{{ fmt(Math.abs(m.net)) }}</strong>
-            <small class="privacy-number">入 {{ fmt(m.inTotal) }} · 出 {{ fmt(m.outTotal) }}</small>
-          </span>
+        <button v-if="featureOn.positions" type="button" class="overview-row" @click="setActiveTab('positions')">
+          <span class="asset-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" v-html="NAV_ICONS.positions"></svg></span>
+          <span class="overview-row-main"><strong>持仓 {{ positions.length }} 个</strong><small>{{ useHoldingsValue?'盈亏按它算':'不算进盈亏' }}</small></span>
+          <span class="overview-row-value"><strong class="privacy-number">{{ fmt(posSummary.totalValue) }}</strong><small>{{ posSummary.unpriced?posSummary.unpriced+' 个按成本估':'按最新报价' }}</small></span>
+          <span class="ledger-row-arrow" aria-hidden="true">›</span>
         </button>
+      </section>
       </div>
-      <div class="empty-block" v-else><strong>还没有记录</strong><span>记下第一笔投入后，这里会按月汇总。</span><button class="text-command" @click="setActiveTab('quick')">记第一笔 →</button></div>
-    </section>
-    <section class="panel overview-module">
+    </div>
+    <section class="overview-module home-recent" v-if="entries.length">
       <div class="panel-header">
         <div><h2>最近记录</h2></div>
         <button class="text-command" @click="setActiveTab('records')">查看全部 <span>→</span></button>
       </div>
-      <div class="overview-rows" v-if="sortedEntries.length">
-        <button v-for="e in sortedEntries.slice(0,6)" :key="e.id" class="overview-row" @click="setActiveTab('records');openEditModal(e)">
+      <div class="overview-rows">
+        <button v-for="e in listedEntries.slice(0,5)" :key="e.id" class="overview-row" @click="setActiveTab('records');openEditModal(e)">
           <span :class="['flow-mark','flow-'+e.type]">{{ typeLabel(e.type).slice(0,1) }}</span>
-          <span class="overview-row-main"><strong>{{ e.exchange||e.targetName||'未命名账户' }}</strong><small>{{ e.date }} · {{ e.assetType||'未分类' }}</small></span>
-          <span class="overview-row-value"><strong>{{ fmt(e.amount) }} {{ e.currency||'CNY' }}</strong><small>{{ e.note||tagsText(e.tags)||'无备注' }}</small></span>
+          <span class="overview-row-main"><strong>{{ flowTitle(e) }}</strong><small>{{ e.date }}{{ e.assetType?' · '+e.assetType:'' }}</small></span>
+          <span class="overview-row-value"><strong>{{ fmt(e.amount) }} {{ e.currency||'CNY' }}</strong><small>{{ flowNote(e)||tagsText(e.tags) }}</small></span>
         </button>
       </div>
-      <div class="empty-block" v-else><strong>账本还是空的</strong><span>第一笔可以是投入，也可以直接记买入。</span><button class="text-command" @click="setActiveTab('quick')">记第一笔 →</button></div>
     </section>
-  </div>
+  </section>
 
   <!-- ===== POSITIONS ===== -->
   <section id="positions" class="panel section-stats section-not-records section-not-data position-panel" v-show="activeTab==='positions'">
@@ -5087,7 +5085,7 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
           <span class="position-cell"><strong>{{ fmtQtyNum(p.qty) }}</strong><small>{{ p.hasCost?fmt(p.avgCost)+' '+p.currency:'未录成本' }}</small></span>
           <span class="position-cell"><strong>{{ p.price?fmt(p.price):'—' }}</strong><small>{{ p.price?p.currency:'等待行情' }}</small></span>
           <span class="position-cell"><strong class="privacy-number">{{ fmt(p.value) }}</strong><small>CNY</small></span>
-          <span class="position-cell"><strong class="privacy-number" :style="{color:p.pl>=0?'var(--gain)':'var(--loss)'}">{{ p.hasCost?(p.pl>=0?'+':'')+fmt(p.pl):'—' }}</strong><small>{{ p.hasCost?fmtPct(p.plPct,1):'缺少成本' }}</small></span>
+          <span class="position-cell"><strong class="privacy-number" :style="p.hasCost&&p.price?{color:p.pl>=0?'var(--gain)':'var(--loss)'}:null">{{ p.hasCost&&p.price?(p.pl>=0?'+':'')+fmt(p.pl):'—' }}</strong><small>{{ !p.hasCost?'缺少成本':p.price?fmtPct(p.plPct,1):'暂无报价' }}</small></span>
           <span class="position-row-arrow">›</span>
         </button>
         <div v-if="!positionRowsSorted.length" class="position-list-empty">
@@ -5104,7 +5102,8 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
         </div>
         <div class="position-inspector-value">
           <strong class="privacy-number">{{ fmt(selectedPosition.value) }} CNY</strong>
-          <span :style="{color:selectedPosition.pl>=0?'var(--gain)':'var(--loss)'}">浮动盈亏 {{ selectedPosition.pl>=0?'+':'' }}{{ fmt(selectedPosition.pl) }} · {{ fmtPct(selectedPosition.plPct,1) }}</span>
+          <span v-if="!selectedPosition.price">暂无报价</span>
+          <span v-else :style="{color:selectedPosition.pl>=0?'var(--gain)':'var(--loss)'}">浮动盈亏 {{ selectedPosition.pl>=0?'+':'' }}{{ fmt(selectedPosition.pl) }} · {{ fmtPct(selectedPosition.plPct,1) }}</span>
         </div>
         <div class="position-inspector-actions">
           <button class="btn btn-primary btn-sm" @click="createPositionFlow(selectedPosition,'buy')">继续买入</button>
@@ -5145,7 +5144,7 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
         <div class="position-mobile-metrics">
           <div><span>份额</span><strong>{{ fmtQtyNum(p.qty) }}</strong></div>
           <div><span>平均成本</span><strong>{{ p.hasCost?fmt(p.avgCost):'—' }}</strong></div>
-          <div><span>浮动盈亏</span><strong class="privacy-number" :style="{color:p.pl>=0?'var(--gain)':'var(--loss)'}">{{ p.hasCost?(p.pl>=0?'+':'')+fmt(p.pl):'—' }}</strong></div>
+          <div><span>浮动盈亏</span><strong class="privacy-number" :style="p.hasCost&&p.price?{color:p.pl>=0?'var(--gain)':'var(--loss)'}:null">{{ p.hasCost&&p.price?(p.pl>=0?'+':'')+fmt(p.pl):'—' }}</strong></div>
         </div>
         <div class="position-mobile-actions">
           <button class="btn btn-primary btn-sm" @click="createPositionFlow(p,'buy')">买入</button>
@@ -5190,6 +5189,10 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
       <div class="debt-form-grid">
         <div class="form-group"><label>发薪日（每月几号）</label><input class="form-input" type="number" min="1" max="31" v-model.number="debtPlanForm.paydayDom"></div>
         <div class="form-group"><label>每月能拿出多少还债</label><input class="form-input" type="number" step="100" min="0" v-model.number="debtPlanForm.monthlyPlan" placeholder="留空则按「全靠工资还清」算"></div>
+        <div class="form-group"><label>每月还本保底</label><input class="form-input" type="number" step="100" min="0" v-model.number="debtPlanForm.monthFloor" placeholder="可不填"></div>
+        <div class="form-group"><label>每月还本冲刺</label><input class="form-input" type="number" step="100" min="0" v-model.number="debtPlanForm.monthGoal" placeholder="可不填"></div>
+        <div class="form-group"><label>规矩：每投入</label><input class="form-input" type="number" step="100" min="0" v-model.number="debtPlanForm.rulePer" placeholder="例如 500"></div>
+        <div class="form-group"><label>就同步还贷款</label><input class="form-input" type="number" step="100" min="0" v-model.number="debtPlanForm.ruleRepay" placeholder="例如 500"></div>
         <button class="btn btn-primary btn-sm" @click="saveDebtPlanSettings">保存设置</button>
       </div>
     </div>
@@ -5251,6 +5254,7 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
           已还本金 {{ fmtPct(debtSummary.progressPct,1) }}
           <progress aria-label="已还本金比例" max="100" :value="debtSummary.progressPct"></progress>
         </div>
+        <p v-if="debtRule" :class="['debt-rule',{'debt-gap':debtRule.left>0}]">规矩：每投入 {{ fmt(debtRule.per) }}，同步还 {{ fmt(debtRule.repay) }}。本月投入 {{ fmt(debtRule.invested) }}，该还 {{ fmt(debtRule.due) }}，已还本金 {{ fmt(debtRule.repaid) }}{{ debtRule.left>0?'，还差 '+fmt(debtRule.left):'，做到了' }}。</p>
         <div class="debt-steps">
           <div class="debt-step-head"><span>到期日</span><span>贷款</span><span>之前的发薪日</span><span>到这天累计要还</span><span>按计划能还</span><span>还差</span></div>
           <div v-for="st in debtPayday.steps" :key="st.loanId" class="debt-step">
@@ -5276,6 +5280,23 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
           <span class="debt-event-what"><strong :class="{'debt-gap':ev.overdue}">{{ ev.kind==='interest'?'付息':'到期还本' }}{{ ev.overdue?' · 已逾期 '+ev.overdueDays+' 天':'' }}</strong><small>{{ ev.loanName }}</small></span>
           <span class="debt-event-amount privacy-number">{{ fmt(ev.amount) }}</span>
         </label>
+      </section>
+
+      <section class="debt-block debt-months">
+        <header class="debt-block-head">
+          <h3>每月还本金</h3>
+          <span v-if="debtMonths.goal">{{ debtMonths.floor?'保底 '+fmt(debtMonths.floor):'' }}{{ debtMonths.floor&&debtMonths.goal>debtMonths.floor?' · ':'' }}{{ debtMonths.goal>debtMonths.floor?'冲刺 '+fmt(debtMonths.goal):'' }}</span>
+        </header>
+        <div class="debt-month-bars">
+          <div v-for="m in debtMonths.months" :key="m.key" :class="['debt-month-bar',m.level]">
+            <small class="privacy-number">{{ m.paid?fmt(m.paid):'' }}</small>
+            <span><i :style="{height:showcaseMode?'50%':(100*m.paid/debtMonths.peak)+'%'}"></i></span>
+            <b>{{ m.month }} 月</b>
+          </div>
+        </div>
+        <p class="debt-muted" v-if="!debtMonths.goal">在「还款计划」里定一个每月目标，这里会告诉你还差多少。利息不算进目标。</p>
+        <p class="debt-muted" v-else-if="!openLoans.length">贷款都还清了。</p>
+        <p class="debt-muted" v-else>本月已还本金 {{ fmt(debtMonths.current.paid) }}{{ debtMonths.left?'，距'+(debtMonths.floor>debtMonths.current.paid?'保底':'冲刺')+'还差 '+fmt(debtMonths.left):'，目标达成' }}。</p>
       </section>
 
       <section class="debt-block debt-loans">
@@ -5322,6 +5343,25 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
             <p v-if="l.note" class="debt-muted">备注：{{ l.note }}</p>
           </div>
         </article>
+      </section>
+
+      <section class="debt-block debt-history">
+        <header class="debt-block-head">
+          <h3>还款记录</h3>
+          <span>{{ debtHistory.rows.length }}{{ debtHistory.rows.length!==debtHistory.allCount?' / '+debtHistory.allCount:'' }} 笔 · 还本 {{ fmt(debtHistory.principal) }} · 付息 {{ fmt(debtHistory.interest) }}</span>
+        </header>
+        <div class="debt-history-filter" v-if="debtHistory.allCount">
+          <select class="form-input" aria-label="哪笔贷款" v-model="debtHistoryFilter.loanId"><option value="">全部贷款</option><option v-for="l in debtViews" :key="l.id" :value="l.id">{{ l.name||'未命名贷款' }}</option></select>
+          <select class="form-input" aria-label="还本还是付息" v-model="debtHistoryFilter.kind"><option value="">全部类型</option><option value="principal">只看还本</option><option value="interest">只看付息</option></select>
+          <select class="form-input" aria-label="时间范围" v-model="debtHistoryFilter.range"><option value="">全部时间</option><option value="month">本月</option><option value="quarter">近三个月</option><option value="year">今年</option></select>
+        </div>
+        <div v-if="!debtHistory.rows.length" class="debt-muted">{{ debtHistory.allCount?'没有符合条件的还款。':'还没有还款记录。' }}</div>
+        <div v-for="r in debtHistoryShown" :key="r.key" class="debt-repayment">
+          <span>{{ r.date }}</span>
+          <span>{{ r.principal?'还本 '+fmt(r.principal):'' }}{{ r.principal&&r.interest?' · ':'' }}{{ r.interest?'付息 '+fmt(r.interest):'' }}</span>
+          <small>{{ r.loanName }}{{ r.note?' · '+r.note:'' }}</small>
+        </div>
+        <button v-if="debtHistory.rows.length>debtHistoryShown.length" type="button" class="text-command debt-history-more" @click="debtHistoryAll=true">再看 {{ debtHistory.rows.length-debtHistoryShown.length }} 笔</button>
       </section>
 
       <section class="debt-block debt-funding">
@@ -5420,7 +5460,7 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
       <div class="entry-main">
         <div class="entry-seg" role="tablist" aria-label="记哪一种">
           <button v-for="a in visibleQuickActions" :key="a.key" type="button" role="tab" :aria-selected="quickAction===a.key" :class="['entry-seg-btn',{active:quickAction===a.key}]" @click="setQuickAction(a.key)">{{ a.label }}</button>
-          <button v-if="visibleQuickActions.length<quickActions.length" type="button" class="entry-seg-btn entry-seg-more" @click="showAllActions=true" title="转移、买入、卖出">更多</button>
+          <button v-if="visibleQuickActions.length<offeredActions.length" type="button" class="entry-seg-btn entry-seg-more" @click="showAllActions=true" :title="featureOn.positions?'转移、买入、卖出':'转移'">{{ featureOn.positions?'更多':'转移…' }}</button>
         </div>
         <p class="entry-seg-hint">{{ quickActionInfo.short }}</p>
 
@@ -5603,7 +5643,7 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
       <section class="me-group">
         <h3>功能</h3>
         <div class="me-row">
-          <div><strong>持仓明细</strong><small>想逐个标的看成本和盈亏时打开</small></div>
+          <div><strong>持仓和买卖</strong><small>{{ !featureOn.positions&&(positions.length||hiddenTradeCount)?positions.length+' 个持仓、'+hiddenTradeCount+' 笔买卖已收起，数据还在':'想逐个标的看成本和盈亏时打开' }}</small></div>
           <div class="me-actions">
             <button v-if="featureOn.positions" type="button" class="btn btn-ghost btn-sm" @click="setActiveTab('positions')">打开</button>
             <button type="button" role="switch" aria-label="持仓明细" :aria-checked="featureOn.positions" :class="['me-switch',{on:featureOn.positions}]" @click="setFeature('positions',!featureOn.positions)"></button>
@@ -5823,21 +5863,25 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
       <div>
         <h2 class="folio"><span aria-hidden="true">02</span>流水明细</h2>
         <p class="hint">
-          <span class="ledger-desktop-copy">按时间阅读每一笔资金与交易，选择记录后在右侧查看和修改。</span>
-          <span class="ledger-mobile-copy">按时间查看每一笔资金与交易，点击卡片即可修改。</span>
+          <span class="ledger-desktop-copy">{{ recordsView==='stats'?'钱什么时候进、什么时候出，放在了哪里。':'每一笔钱从哪来、到哪去。点一笔可以查看和修改。' }}</span>
+          <span class="ledger-mobile-copy">{{ recordsView==='stats'?'钱什么时候进、什么时候出。':'每一笔钱从哪来、到哪去。' }}</span>
         </p>
       </div>
       <div class="ledger-head-actions">
-        <span class="ledger-match-count"><strong>{{ matchCount }}</strong> / {{ entries.length }} 笔</span>
+        <span class="ledger-match-count" v-if="recordsView==='list'"><strong>{{ matchCount }}</strong> / {{ listedEntries.length }} 笔</span>
         <button class="btn btn-primary btn-sm" @click="setActiveTab('quick')">＋ 记一笔</button>
       </div>
     </div>
+    <div class="records-switch" role="group" aria-label="明细视图">
+      <button v-for="v in RECORDS_VIEWS" :key="v.key" type="button" :class="{active:recordsView===v.key}" :aria-pressed="recordsView===v.key" @click="setRecordsView(v.key)">{{ v.label }}</button>
+    </div>
+    <div class="records-list" v-show="recordsView==='list'">
     <!-- Compact Filters -->
     <div class="ledger-filter-shell">
       <div class="ledger-toolbar">
         <div class="form-group"><label>年份</label><select class="form-input" aria-label="年份" :value="filters.year" @change="setFlowYear($event.target.value)"><option value="">全部</option><option v-for="year in allYears" :key="year" :value="year">{{ year }} 年</option></select></div>
         <div class="form-group"><label>{{ t('month') }}</label><select class="form-input" v-model="filters.month"><option value="">{{ t('typeAll') }}</option><option v-for="m in allMonths" :key="m" :value="m">{{ m }}</option></select></div>
-        <div class="form-group"><label>类型</label><select class="form-input" v-model="filters.type"><option value="">{{ t('typeAll') }}</option><option value="入金">{{ t('typeIn') }}</option><option value="出金">{{ t('typeOut') }}</option><option value="买入">{{ t('typeBuy') }}</option><option value="卖出">{{ t('typeSell') }}</option><option value="互转">转移</option></select></div>
+        <div class="form-group"><label>类型</label><select class="form-input" v-model="filters.type"><option value="">{{ t('typeAll') }}</option><option value="入金">{{ t('typeIn') }}</option><option value="出金">{{ t('typeOut') }}</option><option v-if="featureOn.positions" value="买入">{{ t('typeBuy') }}</option><option v-if="featureOn.positions" value="卖出">{{ t('typeSell') }}</option><option value="互转">转移</option></select></div>
         <div class="form-group"><label>{{ t('keyword') }}</label><input class="form-input" v-model="filters.keyword" placeholder="账户 / 备注 / 标签"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;align-items:end">
           <button :class="['btn','btn-ghost','btn-sm',{'has-filter':activeFilterCount>0}]" @click="showFilters=!showFilters">{{ showFilters?'收起':'更多筛选' }}{{ activeFilterCount?' · '+activeFilterCount:'' }}</button>
@@ -5875,9 +5919,10 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
         <div class="fs-cell"><p>记录</p><strong>{{ filteredStats.count }} 笔</strong></div>
         <div class="fs-cell"><p>{{ t('typeIn') }}</p><strong class="text-flow-in">{{ fmt(filteredStats.inTotal) }}</strong></div>
         <div class="fs-cell"><p>{{ t('typeOut') }}</p><strong class="text-flow-out">{{ fmt(filteredStats.outTotal) }}</strong></div>
-        <div class="fs-cell"><p>净额</p><strong :style="{color:filteredStats.net>=0?'var(--blue)':'var(--red)'}">{{ (filteredStats.net>=0?'+':'')+fmt(filteredStats.net) }}</strong></div>
+        <div class="fs-cell"><p>{{ netWord(filteredStats.net) }}</p><strong :class="netTone(filteredStats.net)">{{ fmt(Math.abs(filteredStats.net)) }}</strong></div>
       </div>
     </div>
+    <p v-if="hiddenTradeCount" class="hidden-trades">另有 {{ hiddenTradeCount }} 笔买入和卖出没有列出。<button type="button" class="text-command" @click="setActiveTab('data')">在「我的」里打开持仓</button></p>
     <!-- Desktop reading-first ledger -->
     <div :class="['ledger-workspace',{'has-inspector':editingEntry}]">
       <div class="ledger-book">
@@ -5901,11 +5946,11 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
               <span class="book-ratio" v-if="!showcaseMode&&g.inTotal+g.outTotal>0" aria-hidden="true"><i :style="{width:(100*g.inTotal/(g.inTotal+g.outTotal))+'%'}"></i></span>
               <span>入 <b class="text-flow-in">{{ fmt(g.inTotal) }}</b></span>
               <span>出 <b class="text-flow-out">{{ fmt(g.outTotal) }}</b></span>
-              <span>净 <b :style="{color:g.net>=0?'var(--blue)':'var(--red)'}">{{ (g.net>=0?'+':'')+fmt(g.net) }}</b></span>
+              <span>{{ netWord(g.net) }} <b :class="netTone(g.net)">{{ fmt(Math.abs(g.net)) }}</b></span>
             </div>
           </header>
           <div class="ledger-column-head" aria-hidden="true">
-            <span>日期</span><span>类型</span><span>记录</span><span>账户与标签</span><span>金额</span><span></span>
+            <span>日期</span><span>类型</span><span>从哪来 → 到哪去</span><span>分类与标签</span><span>金额</span><span></span>
           </div>
           <button
             v-for="e in g.visibleEntries"
@@ -5919,15 +5964,15 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
             <time>{{ dayjs(e.date).format('MM.DD') }}<small v-if="e.time">{{ e.time }}</small></time>
             <span :class="['ledger-type','type-'+typeTone(e.type)]">{{ typeLabel(e.type) }}</span>
             <span class="ledger-entry-main">
-              <strong>{{ e.targetName||e.note||e.exchange||'未命名记录' }}</strong>
+              <strong>{{ flowTitle(e) }}</strong>
               <small v-if="e.targetSymbol||e.tradeQty||e.tradePrice">
                 {{ e.targetSymbol||'' }}{{ e.tradeQty?' · '+e.tradeQty+' 份':'' }}{{ e.tradePrice?' × '+fmt(e.tradePrice):'' }}
               </small>
-              <small v-else>{{ e.targetName?(e.note||'暂无备注'):(e.note?(e.assetType||'记录'):'暂无备注') }}</small>
+              <small v-else-if="flowNote(e)">{{ flowNote(e) }}</small>
             </span>
             <span class="ledger-entry-context">
-              <strong>{{ e.exchange||'未填账户' }}{{ e.type==='互转'&&e.toExchange?' → '+e.toExchange:'' }}</strong>
-              <small>{{ e.fundSource?fundSourceLabel(e.fundSource)+' · ':'' }}{{ e.destination?destinationLabel(e.destination)+' · ':'' }}{{ e.channel?channelLabel(e.channel)+' · ':'' }}{{ e.assetType||'未分类' }}<template v-if="parseTags(e.tags).length"> · #{{ parseTags(e.tags).slice(0,2).join(' #') }}</template></small>
+              <strong>{{ e.assetType||'未分类' }}</strong>
+              <small>{{ [(e.type==='买入'||e.type==='卖出')?e.exchange:'',e.channel?channelLabel(e.channel):'',...parseTags(e.tags).slice(0,2).map(tag=>'#'+tag)].filter(Boolean).join(' · ') }}</small>
             </span>
             <span class="ledger-entry-amount" :style="{color:typeColor(e.type)}">
               <template v-if="fxOf(e)">
@@ -6017,57 +6062,39 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
     <!-- Mobile Cards (grouped by month) -->
     <div class="record-cards">
       <div v-if="!entries.length" style="text-align:center;color:var(--muted);padding:32px;font-size:13px">{{ t('emptyStateMobile') }}</div>
-      <div v-for="g in groupedEntries" :key="g.key">
-        <div class="month-group-header-mobile" @click="toggleMonth(g.key)">
+      <div v-for="g in groupedEntries" :key="g.key" class="month-card">
+        <button type="button" class="month-group-header-mobile" :aria-expanded="isMonthOpen(g.key)" @click="toggleMonth(g.key)">
           <div>
             <div style="display:flex;align-items:center;gap:8px">
               <span :class="['arrow',{open:isMonthOpen(g.key)}]" style="font-size:10px;color:var(--muted);display:inline-block;transition:transform .2s">&#9654;</span>
-              <span style="font-weight:700;font-size:15px">{{ g.key }}</span>
+              <span style="font-weight:700;font-size:15px">{{ dayjs(g.key+'-01').format('YYYY 年 M 月') }}</span>
               <span style="font-size:11px;color:var(--dim)">{{ hasActiveFilter ? g.matchedCount+'/'+g.entries.length : g.entries.length }} 笔</span>
             </div>
-            <div class="month-group-sub">入 {{ fmt(g.inTotal) }} · 出 {{ fmt(g.outTotal) }}</div>
+            <div v-if="g.inTotal&&g.outTotal" class="month-group-sub">入 {{ fmt(g.inTotal) }} · 出 {{ fmt(g.outTotal) }}</div>
           </div>
-          <div class="month-group-net" :style="{color:g.net>=0?'var(--blue)':'var(--red)'}">{{ (g.net>=0?'+':'')+fmt(g.net) }}</div>
-        </div>
+          <div :class="['month-group-net',netTone(g.net)]"><small>{{ netWord(g.net) }}</small>{{ fmt(Math.abs(g.net)) }}</div>
+        </button>
         <template v-if="isMonthOpen(g.key)">
-          <div v-for="e in g.entries" :key="e.id" :class="['record-card',rowClass(e)]" @click="openEditModal(e)">
-            <div class="record-card-top">
-              <span class="record-card-date">{{ e.date }}<template v-if="e.time"> · {{ e.time }}</template></span>
-              <span :class="['record-card-tag',typeTagClass(e.type)]">{{ typeLabel(e.type) }}</span>
-            </div>
-            <div :class="['record-card-amount']" :style="{color:typeColor(e.type)}">
-              <template v-if="fxOf(e)">
-                {{ fmt(fxOf(e).cny) }} CNY
-                <span style="font-size:12px;color:var(--muted);font-weight:500"> · {{ fmtUnits(fxOf(e).units) }} {{ fxOf(e).unit }} @ {{ fxOf(e).rate }}</span>
-              </template>
-              <template v-else>
-                {{ fmt(e.amount) }} {{ e.currency&&e.currency!=='CNY'?e.currency:'元' }}
-                <span v-if="e.currency&&e.currency!=='CNY'&&e.rate" style="font-size:13px;color:var(--muted);font-weight:400"> ≈{{ fmt(amountCNY(e)) }}元</span>
-              </template>
-            </div>
-            <div class="record-card-rate" v-if="e.assetType||e.exchange">
-              <span v-if="e.assetType" style="background:var(--accent-dim);color:var(--accent);padding:1px 7px;border-radius:5px;font-size:10px;font-weight:700;margin-right:6px">{{ e.assetType }}</span>
-              <span v-if="e.exchange">{{ e.exchange }}</span>
-            </div>
-            <div class="pos-flow-meta" v-if="e.tradeQty||e.tradePrice">
-              成交 {{ e.tradeQty||'-' }} × {{ e.tradePrice?fmt(e.tradePrice):'-' }} {{ e.currency||'CNY' }}
-              <span v-if="e.type==='卖出'&&e.realizedPL!=null" :style="{color:e.realizedPL>=0?'var(--gain)':'var(--loss)',fontWeight:700,marginLeft:'8px'}">{{ e.realizedPL>=0?'盈利 +':'亏损 ' }}{{ fmt(Math.abs(e.realizedPL)) }}</span>
-            </div>
-            <div class="tag-strip" v-if="parseTags(e.tags).length"><span v-for="tag in parseTags(e.tags)" :key="tag" class="tag-chip">#{{ tag }}</span></div>
-            <div class="record-card-bottom">
-              <div class="record-card-meta">
-                <span v-if="e.note" style="color:var(--dim)">{{ e.note }}</span>
-              </div>
-              <button class="record-card-del" @click.stop="removeEntry(e.id)">{{ t('delete') }}</button>
-            </div>
-          </div>
+          <button type="button" v-for="e in g.visibleEntries" :key="e.id" class="record-line" @click="openEditModal(e)">
+            <span :class="['ledger-type','type-'+typeTone(e.type)]">{{ typeLabel(e.type) }}</span>
+            <span class="overview-row-main">
+              <strong>{{ flowTitle(e) }}</strong>
+              <small>{{ [e.date.slice(5).replace('-','/')+(e.time?' '+e.time:''),e.assetType,...parseTags(e.tags).slice(0,2).map(tag=>'#'+tag)].filter(Boolean).join(' · ') }}</small>
+              <small v-if="e.tradeQty||e.tradePrice">成交 {{ e.tradeQty||'-' }} × {{ e.tradePrice?fmt(e.tradePrice):'-' }}<template v-if="e.type==='卖出'&&e.realizedPL!=null"> · <b :class="e.realizedPL>=0?'text-gain':'text-loss'">{{ e.realizedPL>=0?'盈利 ':'亏损 ' }}{{ fmt(Math.abs(e.realizedPL)) }}</b></template></small>
+              <small v-if="flowNote(e)">{{ flowNote(e) }}</small>
+            </span>
+            <span class="overview-row-value">
+              <strong :style="{color:typeColor(e.type)}">{{ fmt(fxOf(e)?fxOf(e).cny:e.amount) }}{{ !fxOf(e)&&e.currency&&e.currency!=='CNY'?' '+e.currency:'' }}</strong>
+              <small v-if="fxOf(e)">{{ fmtUnits(fxOf(e).units) }} {{ fxOf(e).unit }}</small>
+              <small v-else-if="e.currency&&e.currency!=='CNY'&&e.rate">≈ {{ fmt(amountCNY(e)) }} 元</small>
+            </span>
+          </button>
         </template>
       </div>
     </div>
-  </section>
-
+    </div>
   <!-- ===== PERIOD STATS ===== -->
-  <section class="panel section-stats section-not-records section-not-data" v-show="activeTab==='records'">
+    <div class="records-stats" v-show="recordsView==='stats'">
     <div class="panel-header">
       <h2>投入和取出统计</h2>
       <div class="panel-actions">
@@ -6076,9 +6103,9 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
     </div>
     <!-- Period Compare Cards -->
     <div class="compare-grid" style="margin-bottom:14px">
-      <div class="compare-card"><p>{{ t('curPeriodNet') }}</p><strong :style="{color:periodCompare.curNet>=0?'var(--blue)':'var(--red)'}">{{ fmt(periodCompare.curNet) }}</strong></div>
-      <div class="compare-card"><p>{{ t('lastPeriod') }}</p><strong :style="{color:periodCompare.prevNet>=0?'var(--blue)':'var(--red)'}">{{ fmt(periodCompare.prevNet) }}</strong></div>
-      <div class="compare-card"><p>{{ t('compareChange') }}</p><strong :style="{color:periodCompare.delta>=0?'var(--blue)':'var(--red)'}">{{ fmt(periodCompare.delta) }}</strong></div>
+      <div class="compare-card"><p>{{ t('curPeriodNet') }}</p><strong>{{ fmtNetIn(periodCompare.curNet) }}</strong></div>
+      <div class="compare-card"><p>{{ t('lastPeriod') }}</p><strong>{{ fmtNetIn(periodCompare.prevNet) }}</strong></div>
+      <div class="compare-card"><p>{{ t('compareChange') }}</p><strong>{{ fmtNetIn(periodCompare.delta) }}</strong></div>
     </div>
     <!-- Chart -->
     <div class="chart-wrap">
@@ -6087,30 +6114,30 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
     <div v-if="period==='month'" class="cashflow-overview">
       <div class="cashflow-card"><p>本年投入</p><strong class="text-flow-in">{{ fmt(cashflowOverview.yearIn) }}</strong></div>
       <div class="cashflow-card"><p>本年取出</p><strong class="text-flow-out">{{ fmt(cashflowOverview.yearOut) }}</strong></div>
-      <div class="cashflow-card"><p>本年净额</p><strong :style="{color:cashflowOverview.yearNet>=0?'var(--blue)':'var(--red)'}">{{ (cashflowOverview.yearNet>=0?'+':'')+fmt(cashflowOverview.yearNet) }}</strong></div>
-      <div class="cashflow-card"><p>累计净额</p><strong :style="{color:cashflowOverview.cum>=0?'var(--blue)':'var(--red)'}">{{ (cashflowOverview.cum>=0?'+':'')+fmt(cashflowOverview.cum) }}</strong></div>
+      <div class="cashflow-card"><p>本年净投入</p><strong>{{ fmtNetIn(cashflowOverview.yearNet) }}</strong></div>
+      <div class="cashflow-card"><p>{{ t('cumPL') }}</p><strong>{{ fmtNetIn(cashflowOverview.cum) }}</strong></div>
     </div>
     <details style="margin:10px 0 14px">
       <summary style="font-size:12px;color:var(--muted);cursor:pointer;user-select:none;letter-spacing:.3px">查看明细数据</summary>
       <div style="margin-top:10px">
         <div v-if="period==='month'" class="table-wrap" style="margin-bottom:14px"><table>
-          <thead><tr><th>月份</th><th style="text-align:right">笔数</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">盈亏</th><th style="text-align:right">{{ t('cumPL') }}</th></tr></thead>
-          <tbody><tr v-for="row in cashflowRows" :key="row.key"><td class="mono">{{ row.key }}</td><td class="mono" style="text-align:right">{{ row.count }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right" :style="{color:row.net>=0?'var(--blue)':'var(--red)'}">{{ (row.net>=0?'+':'')+fmt(row.net) }}</td><td class="mono" style="text-align:right" :style="{color:row.cum>=0?'var(--blue)':'var(--red)'}">{{ (row.cum>=0?'+':'')+fmt(row.cum) }}</td></tr></tbody>
+          <thead><tr><th>月份</th><th style="text-align:right">笔数</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">{{ t('netPL') }}</th><th style="text-align:right">{{ t('cumPL') }}</th></tr></thead>
+          <tbody><tr v-for="row in cashflowRows" :key="row.key"><td class="mono">{{ row.key }}</td><td class="mono" style="text-align:right">{{ row.count }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right">{{ fmtNetIn(row.net) }}</td><td class="mono" style="text-align:right">{{ fmtNetIn(row.cum) }}</td></tr></tbody>
         </table></div>
         <div v-if="period==='month'" class="stats-cards" style="margin-bottom:8px">
           <div v-for="row in cashflowRows" :key="row.key" class="stat-card">
-            <div class="stat-card-header"><span class="stat-card-key">{{ row.key }} · {{ row.count }} 笔</span><span class="mono" :style="{color:row.net>=0?'var(--blue)':'var(--red)',fontWeight:700,fontSize:'15px'}">{{ (row.net>=0?'+':'')+fmt(row.net) }}</span></div>
+            <div class="stat-card-header"><span class="stat-card-key">{{ row.key }} · {{ row.count }} 笔</span><span class="mono" style="font-weight:700;font-size:15px">{{ fmtNetIn(row.net) }}</span></div>
             <div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div>
             <div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div>
-            <div class="stat-card-row"><span>{{ t('cumPL') }}</span><span :style="{color:row.cum>=0?'var(--blue)':'var(--red)'}">{{ (row.cum>=0?'+':'')+fmt(row.cum) }}</span></div>
+            <div class="stat-card-row"><span>{{ t('cumPL') }}</span><span>{{ fmtNetIn(row.cum) }}</span></div>
           </div>
         </div>
         <div v-if="period!=='month'" class="table-wrap" style="margin-bottom:14px"><table>
-          <thead><tr><th>{{ {month:'月份',week:'周',year:'年份'}[period] }}</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">盈亏</th><th style="text-align:right">{{ t('cumPL') }}</th></tr></thead>
-          <tbody><tr v-for="row in periodRows" :key="row.key"><td class="mono">{{ row.key }}</td><td class="mono" style="text-align:right">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right" :style="{color:row.net>=0?'var(--blue)':'var(--red)'}">{{ fmt(row.net) }}</td><td class="mono" style="text-align:right" :style="{color:row.cum>=0?'var(--blue)':'var(--red)'}">{{ fmt(row.cum) }}</td></tr></tbody>
+          <thead><tr><th>{{ {month:'月份',week:'周',year:'年份'}[period] }}</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">{{ t('netPL') }}</th><th style="text-align:right">{{ t('cumPL') }}</th></tr></thead>
+          <tbody><tr v-for="row in periodRows" :key="row.key"><td class="mono">{{ row.key }}</td><td class="mono" style="text-align:right">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right">{{ fmtNetIn(row.net) }}</td><td class="mono" style="text-align:right">{{ fmtNetIn(row.cum) }}</td></tr></tbody>
         </table></div>
         <div v-if="period!=='month'" class="stats-cards" style="margin-bottom:8px">
-          <div v-for="row in periodRows" :key="row.key" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">{{ row.key }}</span><span class="mono" :style="{color:row.net>=0?'var(--blue)':'var(--red)',fontWeight:700,fontSize:'15px'}">{{ (row.net>=0?'+':'')+fmt(row.net) }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div><div class="stat-card-row"><span>{{ t('cumPL') }}</span><span :style="{color:row.cum>=0?'var(--blue)':'var(--red)'}">{{ fmt(row.cum) }}</span></div></div>
+          <div v-for="row in periodRows" :key="row.key" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">{{ row.key }}</span><span class="mono" style="font-weight:700;font-size:15px">{{ fmtNetIn(row.net) }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div><div class="stat-card-row"><span>{{ t('cumPL') }}</span><span>{{ fmtNetIn(row.cum) }}</span></div></div>
         </div>
       </div>
     </details>
@@ -6121,11 +6148,12 @@ html[data-theme="mist"] #app .terminal-rail .rail-entry-btn{background:#f3d398;c
       <button v-if="tagRows.length" :class="['btn btn-sm',statTab==='tag'?'btn-primary':'btn-ghost']" @click="statTab='tag'" style="border-radius:8px 8px 0 0;font-size:12px">{{ t('tagStats') }}</button>
     </div>
     <!-- Asset type breakdown -->
-    <div v-if="statTab==='asset'"><div class="table-wrap"><table><thead><tr><th>{{ t('assetType') }}</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">盈亏</th><th style="text-align:right">{{ t('roiRate') }}</th></tr></thead><tbody><tr v-for="row in assetTypeRows" :key="row.assetType"><td style="font-weight:600">{{ row.assetType||'未分类' }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right" :style="{color:row.net>=0?'var(--blue)':'var(--red)'}">{{ fmt(row.net) }}</td><td class="mono privacy-number" style="text-align:right" :style="{color:row.inTotal&&row.outTotal/row.inTotal>=1?'var(--green)':'var(--red)'}">{{ row.inTotal?fmtPct((row.outTotal/row.inTotal)*100,0):'-' }}</td></tr></tbody></table></div><div class="stats-cards"><div v-for="row in assetTypeRows" :key="row.assetType" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">{{ row.assetType||'未分类' }}</span><span class="mono" :style="{color:row.net>=0?'var(--blue)':'var(--red)',fontWeight:700,fontSize:'15px'}">{{ (row.net>=0?'+':'')+fmt(row.net) }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div></div></div></div>
+    <div v-if="statTab==='asset'"><div class="table-wrap"><table><thead><tr><th>{{ t('assetType') }}</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">{{ t('netPL') }}</th><th style="text-align:right">{{ t('roiRate') }}</th></tr></thead><tbody><tr v-for="row in assetTypeRows" :key="row.assetType"><td style="font-weight:600">{{ row.assetType||'未分类' }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right">{{ fmtNetIn(row.net) }}</td><td class="mono privacy-number" style="text-align:right">{{ row.inTotal?fmtPct((row.outTotal/row.inTotal)*100,0):'-' }}</td></tr></tbody></table></div><div class="stats-cards"><div v-for="row in assetTypeRows" :key="row.assetType" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">{{ row.assetType||'未分类' }}</span><span class="mono" style="font-weight:700;font-size:15px">{{ fmtNetIn(row.net) }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div></div></div></div>
     <!-- Account/Exchange breakdown -->
-    <div v-if="statTab==='account'"><div class="table-wrap"><table><thead><tr><th>{{ t('exchange') }}</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">盈亏</th></tr></thead><tbody><tr v-for="row in exchangeRows" :key="row.exchange"><td style="font-weight:600">{{ row.exchange }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right" :style="{color:row.net>=0?'var(--blue)':'var(--red)'}">{{ fmt(row.net) }}</td></tr></tbody></table></div><div class="stats-cards"><div v-for="row in exchangeRows" :key="row.exchange" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">{{ row.exchange }}</span><span class="mono" :style="{color:row.net>=0?'var(--blue)':'var(--red)',fontWeight:700,fontSize:'15px'}">{{ (row.net>=0?'+':'')+fmt(row.net) }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div></div></div></div>
+    <div v-if="statTab==='account'"><div class="table-wrap"><table><thead><tr><th>{{ t('exchange') }}</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">{{ t('netPL') }}</th></tr></thead><tbody><tr v-for="row in exchangeRows" :key="row.exchange"><td style="font-weight:600">{{ row.exchange }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right">{{ fmtNetIn(row.net) }}</td></tr></tbody></table></div><div class="stats-cards"><div v-for="row in exchangeRows" :key="row.exchange" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">{{ row.exchange }}</span><span class="mono" style="font-weight:700;font-size:15px">{{ fmtNetIn(row.net) }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div></div></div></div>
     <!-- Tag breakdown -->
-    <div v-if="statTab==='tag'&&tagRows.length"><div class="table-wrap"><table><thead><tr><th>{{ t('tagStats') }}</th><th style="text-align:right">笔数</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">盈亏</th></tr></thead><tbody><tr v-for="row in tagRows" :key="row.tag"><td style="font-weight:600">#{{ row.tag }}</td><td class="mono" style="text-align:right">{{ row.count }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right" :style="{color:row.net>=0?'var(--blue)':'var(--red)'}">{{ (row.net>=0?'+':'')+fmt(row.net) }}</td></tr></tbody></table></div><div class="stats-cards"><div v-for="row in tagRows" :key="row.tag" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">#{{ row.tag }}</span><span class="mono" :style="{color:row.net>=0?'var(--blue)':'var(--red)',fontWeight:700,fontSize:'15px'}">{{ (row.net>=0?'+':'')+fmt(row.net) }}</span></div><div class="stat-card-row"><span>笔数</span><span>{{ row.count }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div></div></div></div>
+    <div v-if="statTab==='tag'&&tagRows.length"><div class="table-wrap"><table><thead><tr><th>{{ t('tagStats') }}</th><th style="text-align:right">笔数</th><th style="text-align:right">{{ t('inTotal') }}</th><th style="text-align:right">{{ t('outTotal') }}</th><th style="text-align:right">{{ t('netPL') }}</th></tr></thead><tbody><tr v-for="row in tagRows" :key="row.tag"><td style="font-weight:600">#{{ row.tag }}</td><td class="mono" style="text-align:right">{{ row.count }}</td><td class="mono" style="text-align:right;color:var(--flow-in)">{{ fmt(row.inTotal) }}</td><td class="mono" style="text-align:right;color:var(--flow-out)">{{ fmt(row.outTotal) }}</td><td class="mono" style="text-align:right">{{ fmtNetIn(row.net) }}</td></tr></tbody></table></div><div class="stats-cards"><div v-for="row in tagRows" :key="row.tag" class="stat-card"><div class="stat-card-header"><span class="stat-card-key">#{{ row.tag }}</span><span class="mono" style="font-weight:700;font-size:15px">{{ fmtNetIn(row.net) }}</span></div><div class="stat-card-row"><span>笔数</span><span>{{ row.count }}</span></div><div class="stat-card-row"><span>{{ t('typeIn') }}</span><span style="color:var(--flow-in)">{{ fmt(row.inTotal) }}</span></div><div class="stat-card-row"><span>{{ t('typeOut') }}</span><span style="color:var(--flow-out)">{{ fmt(row.outTotal) }}</span></div></div></div></div>
+    </div>
   </section>
 
   <!-- ===== INSIGHT & REVIEW ===== -->
@@ -6854,7 +6882,7 @@ const I18N={
     matchCount:'{match}/{total} 命中',
     totalIn:'总投入',
     totalOut:'已取出',
-    netPL:'净额（取出减投入）',
+    netPL:'净投入',
     roi:'回本比例',
     holdingsValue:'持仓市值',
     trueReturn:'真实收益',
@@ -6865,11 +6893,11 @@ const I18N={
     periodYear:'年度',
     periodLabel:{month:'月份',week:'周',year:'年份'},
     periodTitle:{month:'每月进出',week:'每周进出',year:'每年进出'},
-    cumPL:'累计净额',
+    cumPL:'累计净投入',
     inTotal:'投入合计',
     outTotal:'取出合计',
-    curPeriodNet:'这一期净额（取出减投入）',
-    lastPeriod:'上一期净额',
+    curPeriodNet:'这一期净投入',
+    lastPeriod:'上一期净投入',
     compareChange:'环比变化',
     exchangeStats:'账户统计',
     assetStats:'资产类型统计',
@@ -7144,7 +7172,7 @@ const I18N={
     matchCount:'{match}/{total} matched',
     totalIn:'Total Deposits',
     totalOut:'Total Withdrawals',
-    netPL:'Net P&L',
+    netPL:'Net Invested',
     roi:'ROI',
     holdingsValue:'Holdings Value',
     trueReturn:'Net P&L',
@@ -7155,10 +7183,10 @@ const I18N={
     periodYear:'Yearly',
     periodLabel:{month:'Month',week:'Week',year:'Year'},
     periodTitle:{month:'Monthly P&L',week:'Weekly P&L',year:'Yearly P&L'},
-    cumPL:'Cumulative P&L',
+    cumPL:'Cumulative Net Invested',
     inTotal:'Deposits Total',
     outTotal:'Withdrawals Total',
-    lastPeriod:'Previous Period Net',
+    lastPeriod:'Previous Period Net Invested',
     compareChange:'Change',
     exchangeStats:'Platform Stats',
     assetStats:'Asset Type Stats',
@@ -7389,7 +7417,7 @@ function t(key,params){
 
 createApp({
 setup(){
-  const APP_VERSION='v2026.12.12-1'
+  const APP_VERSION='v2026.12.26-1'
   const entries=ref([])
   const deletedIds=ref({}) // 墓碑：{已删除记录id: 删除时间ms}，用于让删除能跨同步生效
   const deletedPositionIds=ref({})
@@ -7570,16 +7598,21 @@ setup(){
     {key:'debts',icon:NAV_ICONS.debts,label:'借款',caption:'还款与计划',feature:'loans'},
     {key:'data',icon:NAV_ICONS.me,label:'我的',caption:'账号与设置',nav:true}
   ]
-  // 可选功能：没手动设过时，有数据就显示、没数据就不出现。
+  // 可选功能。投记只管钱的进出，持仓和买卖默认不显示，在「我的」里打开；借款有数据就显示。
   const FEATURES_K='touji_features_v1'
   const featurePrefs=reactive((()=>{try{return JSON.parse(localStorage.getItem(FEATURES_K))||{}}catch(e){return{}}})())
   const featureOn=computed(()=>({
-    positions:featurePrefs.positions??positions.value.length>0,
+    positions:featurePrefs.positions??false,
     loans:featurePrefs.loans??loanList.value.length>0
   }))
   function setFeature(key,on){
     featurePrefs[key]=!!on
     localStorage.setItem(FEATURES_K,JSON.stringify(featurePrefs))
+    if(key==='positions'&&!on){
+      showAllActions.value=false
+      if(['buy','sell'].includes(quickAction.value))setQuickAction('deposit')
+      if(['买入','卖出'].includes(filters.type))filters.type=''
+    }
     pushPrefs()
   }
   const mobileTabs=workspaceTabs.filter(tab=>tab.nav)
@@ -7588,7 +7621,7 @@ setup(){
   const savedActiveTab=localStorage.getItem(ACTIVE_TAB_K)
   const legacyTabMap={stats:'records',sync:'data'}
   const initialActiveTab=legacyTabMap[savedActiveTab]||savedActiveTab
-  const activeTab=ref(activeTabKeys.includes(initialActiveTab)?initialActiveTab:'overview')
+  const activeTab=ref(activeTabKeys.includes(initialActiveTab)&&(initialActiveTab!=='positions'||featurePrefs.positions)?initialActiveTab:'overview')
   // 持仓和借款不在手机底栏里，打开它们时底栏亮「首页」。
   const navActive=computed(()=>({positions:'overview',debts:'overview'}[activeTab.value]||activeTab.value))
   function setActiveTab(tab){
@@ -7617,7 +7650,8 @@ setup(){
   ]
   // 大多数人只用投入和取出。另外三个收在「更多」后面；正在用其中一个时自然全部展开。
   const showAllActions=ref(false)
-  const visibleQuickActions=computed(()=>showAllActions.value||!['deposit','withdraw'].includes(quickAction.value)?quickActions:quickActions.slice(0,2))
+  const offeredActions=computed(()=>featureOn.value.positions?quickActions:quickActions.filter(a=>a.key!=='buy'&&a.key!=='sell'))
+  const visibleQuickActions=computed(()=>showAllActions.value||!['deposit','withdraw'].includes(quickAction.value)?offeredActions.value:quickActions.slice(0,2))
   // 账户用点的，不用每次打字：按最近用过的顺序给出前几个。
   const recentAccounts=computed(()=>{
     const seen=[]
@@ -8077,7 +8111,18 @@ setup(){
   function destinationLabel(key){return DESTINATIONS.find(o=>o.key===key)?.label||''}
   const debtLoanForm=reactive({open:false,id:'',name:'',lender:'',principal:'',ratePct:3,repayType:'interest_monthly',interestDay:10,startDate:'',maturityDate:'',note:''})
   const debtRepayForm=reactive({loanId:'',date:'',principal:'',interest:'',source:'salary',note:''})
-  const debtPlanForm=reactive({open:false,paydayDom:20,monthlyPlan:''})
+  const PLAN_NUMBERS=['monthlyPlan','monthFloor','monthGoal','rulePer','ruleRepay']
+  const debtPlanForm=reactive({open:false,paydayDom:20,monthlyPlan:'',monthFloor:'',monthGoal:'',rulePer:'',ruleRepay:''})
+  const debtMonths=computed(()=>Debt.monthlyRepaid(debtViews.value,debtPlanSettings.value,debtToday.value,6))
+  const debtRule=computed(()=>Debt.repayRule(entries.value,debtViews.value,debtPlanSettings.value,debtToday.value,amountCNY))
+  const debtHistoryFilter=reactive({loanId:'',kind:'',range:''})
+  const debtHistoryAll=ref(false)
+  const debtHistory=computed(()=>{
+    const today=debtToday.value,range=debtHistoryFilter.range
+    const from=range==='month'?today.slice(0,8)+'01':range==='year'?today.slice(0,5)+'01-01':range==='quarter'?dayjs(today).subtract(2,'month').format('YYYY-MM')+'-01':''
+    return Debt.repaymentHistory(debtViews.value,{loanId:debtHistoryFilter.loanId,kind:debtHistoryFilter.kind,from})
+  })
+  const debtHistoryShown=computed(()=>debtHistoryAll.value?debtHistory.value.rows:debtHistory.value.rows.slice(0,8))
   const expandedLoanId=ref('')
   function upsertDebt(item){
     const next={...item,updatedAt:Date.now()}
@@ -8171,15 +8216,18 @@ setup(){
   function toggleDebtPlanForm(){
     if(!debtPlanForm.open){
       debtPlanForm.paydayDom=debtPlanSettings.value.paydayDom
-      debtPlanForm.monthlyPlan=debtPlanSettings.value.monthlyPlan||''
+      for(const key of PLAN_NUMBERS)debtPlanForm[key]=debtPlanSettings.value[key]||''
     }
     debtPlanForm.open=!debtPlanForm.open
   }
   function saveDebtPlanSettings(){
     const dom=Math.floor(Number(debtPlanForm.paydayDom))
     if(!(dom>=1&&dom<=31)){showToast('发薪日要在 1 到 31 之间','error');return}
+    const values=Object.fromEntries(PLAN_NUMBERS.map(key=>[key,Math.max(0,Number(debtPlanForm[key])||0)]))
+    if(values.monthGoal&&values.monthGoal<values.monthFloor){showToast('冲刺目标不能比保底低','error');return}
+    if(!!values.rulePer!==!!values.ruleRepay){showToast('规矩的两个数都要填，或者都留空','error');return}
     const existing=debts.value.find(d=>d.kind==='plan')
-    upsertDebt({...(existing||{}),id:existing?.id||Debt.PLAN_ID,kind:'plan',paydayDom:dom,monthlyPlan:Math.max(0,Number(debtPlanForm.monthlyPlan)||0),nudge:existing?.nudge!==false})
+    upsertDebt({...(existing||{}),id:existing?.id||Debt.PLAN_ID,kind:'plan',paydayDom:dom,...values,nudge:existing?.nudge!==false})
     debtPlanForm.open=false
     showToast('还债设置已保存','success')
   }
@@ -8624,7 +8672,11 @@ setup(){
     if(filters.tags.length){const ts=parseTags(e.tags);if(!filters.tags.every(t=>ts.includes(t)))return false}
     return true
   }
-  const matchedIds=computed(()=>new Set(entries.value.filter(matchEntry).map(e=>e.id)))
+  // 明细和首页列出来的流水。持仓没打开时不列买卖，数据仍在，导出和备份里都有。
+  const isTradeEntry=e=>e.type==='买入'||e.type==='卖出'
+  const listedEntries=computed(()=>featureOn.value.positions?sortedEntries.value:sortedEntries.value.filter(e=>!isTradeEntry(e)))
+  const hiddenTradeCount=computed(()=>sortedEntries.value.length-listedEntries.value.length)
+  const matchedIds=computed(()=>new Set(listedEntries.value.filter(matchEntry).map(e=>e.id)))
   const matchCount=computed(()=>matchedIds.value.size)
   const filteredStats=computed(()=>{
     const matched=entries.value.filter(e=>matchedIds.value.has(e.id))
@@ -8633,7 +8685,6 @@ setup(){
     const dates=matched.map(e=>e.date).filter(Boolean).sort()
     return{inTotal,outTotal,net:outTotal-inTotal,count:matched.length,firstDate:dates[0]||'',lastDate:dates[dates.length-1]||''}
   })
-  function rowClass(e){if(!hasActiveFilter.value)return'';return matchedIds.value.has(e.id)?'row-matched':'row-unmatched'}
   function toggleEx(ex){const i=filters.exchanges.indexOf(ex);i>=0?filters.exchanges.splice(i,1):filters.exchanges.push(ex)}
   function toggleAssetType(at){const i=filters.assetTypes.indexOf(at);i>=0?filters.assetTypes.splice(i,1):filters.assetTypes.push(at)}
   function toggleTag(tag){const i=filters.tags.indexOf(tag);i>=0?filters.tags.splice(i,1):filters.tags.push(tag)}
@@ -8660,7 +8711,7 @@ setup(){
   const groupedEntries=computed(()=>{
     const map=new Map()
     const filtering=hasActiveFilter.value
-    sortedEntries.value.forEach(e=>{
+    listedEntries.value.forEach(e=>{
       const m=e.date?e.date.slice(0,7):'未知'
       if(!map.has(m))map.set(m,{key:m,entries:[],inTotal:0,outTotal:0,matchedCount:0})
       const g=map.get(m);g.entries.push(e)
@@ -9172,17 +9223,18 @@ setup(){
   // currency→CNY 汇率访问器（兜底 1）
   function fx(cur){return fxRates[cur]||1}
   const posSummary=computed(()=>{
-    let totalCost=0,totalValue=0,hasCostCount=0
+    let totalCost=0,totalValue=0,hasCostCount=0,unpriced=0
     positions.value.forEach(p=>{
       const r=fx(p.currency)
       const hasCost=p.avgCost!=null
       const cost=p.qty*(hasCost?p.avgCost:0)*r
       const price=posPrices.value[posKey(p)]
       const value=price?p.qty*price*r:(hasCost?cost:0)
+      if(!price)unpriced++
       if(hasCost){totalCost+=cost;hasCostCount++}
       totalValue+=value
     })
-    return{totalCost,totalValue,pl:totalValue-totalCost,plPct:hasCostCount&&totalCost?((totalValue-totalCost)/totalCost*100).toFixed(1):'0'}
+    return{totalCost,totalValue,unpriced,pl:totalValue-totalCost,plPct:hasCostCount&&totalCost?((totalValue-totalCost)/totalCost*100).toFixed(1):'0'}
   })
   const allPositionRows=computed(()=>positions.value.map(p=>{
       const r=fx(p.currency)
@@ -9198,23 +9250,6 @@ setup(){
   const selectedPosition=computed(()=>allPositionRows.value.find(p=>p.id===selectedPositionId.value)||null)
   const selectedPositionAllocation=computed(()=>selectedPosition.value&&posSummary.value.totalValue?selectedPosition.value.value/posSummary.value.totalValue*100:0)
   function selectPosition(position){selectedPositionId.value=position&&position.id===selectedPositionId.value?'':position?.id||''}
-  const overviewTopPositions=computed(()=>[...allPositionRows.value].sort((a,b)=>b.value-a.value).slice(0,5))
-  // Stand-ins for allocation and holdings on a ledger that tracks only money in
-  // and out. Net invested per platform; platforms already drawn down to zero
-  // or below are counted, not charted.
-  const overviewFunding=computed(()=>{
-    const rows=exchangeRows.value.map(r=>({label:r.exchange,value:r.inTotal-r.outTotal}))
-    const held=rows.filter(r=>r.value>0)
-    const total=held.reduce((sum,r)=>sum+r.value,0)
-    return{
-      rows:held.sort((a,b)=>b.value-a.value).slice(0,5).map(r=>({...r,pct:r.value/total*100})),
-      settled:rows.length-held.length
-    }
-  })
-  const overviewMonths=computed(()=>cashflowRows.value.filter(r=>r.key!=='未知').slice(-6).reverse().map(r=>({
-    key:r.key,label:r.key.slice(0,4)+' 年 '+Number(r.key.slice(5))+' 月',count:r.count,
-    inTotal:r.inTotal,outTotal:r.outTotal,net:r.inTotal-r.outTotal
-  })))
   const holdingAllocation=computed(()=>{
     const grouped=new Map()
     allPositionRows.value.forEach(p=>{
@@ -9230,28 +9265,61 @@ setup(){
   const overviewAllocation=computed(()=>holdingAllocation.value.slice(0,5))
   // 按自然年索引所有类型的记录。与金额走势分开，隐藏金额时也能翻到原始记录。
   const journalYear=ref('')
+  // 统计里的 net 是「取出减投入」。钱进出不是赚亏，所以界面上说净投入 / 净取出，也不用赚亏的颜色。
+  function netWord(net){return net>0?'净取出':net<0?'净投入':'持平'}
+  function netTone(net){return net>0?'text-flow-out':net<0?'text-flow-in':''}
+  function fmtNetIn(net){return fmt(net?-net:0)}
+  const DESTINATION_SHORT={card:'银行卡',repay:'还贷款本金',interest:'付贷款利息'}
+  // 一笔流水的标题：钱从哪来 → 到哪去。旧记录没填来源或去向时只写账户。
+  function flowTitle(e){
+    const account=e.exchange||''
+    if(e.type==='互转')return (account||'未填账户')+' → '+(e.toExchange||'未填账户')
+    if(e.type==='买入'||e.type==='卖出')return e.targetName||e.targetSymbol||account||'未命名记录'
+    const source=e.type==='入金'&&e.fundSource&&e.fundSource!=='other'?fundSourceLabel(e.fundSource):''
+    const target=e.type==='出金'?DESTINATION_SHORT[e.destination]||'':''
+    if(source&&account)return source+' → '+account
+    if(target&&account)return account+' → '+target
+    return account||e.targetName||e.note||'未命名记录'
+  }
+  // 标题已经用了备注时，下面不再写一遍。
+  function flowNote(e){return e.note&&e.note!==flowTitle(e)?e.note:''}
+  const RECORDS_VIEWS=[{key:'list',label:'记录'},{key:'stats',label:'统计'}]
+  const recordsView=ref('list')
+  function setRecordsView(key){
+    recordsView.value=key
+    editingEntry.value=null
+    if(key==='stats')Vue.nextTick(renderChart)
+  }
   const bookYears=computed(()=>[...new Set([...allYears.value,debtToday.value.slice(0,4)])].sort())
   const activeYear=computed(()=>bookYears.value.includes(journalYear.value)?journalYear.value:(allYears.value[0]||debtToday.value.slice(0,4)))
   const yearIndex=computed(()=>bookYears.value.indexOf(activeYear.value))
   const journalMonths=computed(()=>{
-    const counts=new Map()
-    for(const e of entries.value){
+    const byMonth=new Map()
+    for(const e of listedEntries.value){
       const key=String(e.date||'').slice(0,7)
-      counts.set(key,(counts.get(key)||0)+1)
+      const row=byMonth.get(key)||{count:0,inTotal:0,outTotal:0}
+      row.count++
+      if(e.type==='入金')row.inTotal+=amountCNY(e)
+      else if(e.type==='出金')row.outTotal+=amountCNY(e)
+      byMonth.set(key,row)
     }
     const months=Array.from({length:12},(_,i)=>{
       const month=i+1,key=activeYear.value+'-'+String(month).padStart(2,'0')
-      const count=counts.get(key)||0
-      return {month,key,count,title:month+' 月 · '+count+' 笔'}
+      const row=byMonth.get(key)||{count:0,inTotal:0,outTotal:0}
+      const money=showcaseMode.value||!row.count?'':' · 投入 '+fmt(row.inTotal)+' · 取出 '+fmt(row.outTotal)
+      return {...row,month,key,title:month+' 月 · '+row.count+' 笔'+money}
     })
-    const peak=Math.max(1,...months.map(m=>m.count))
-    return months.map(m=>({...m,height:m.count?Math.max(7,Math.round(100*m.count/peak))+'%':'2px'}))
+    const peak=Math.max(1,...months.flatMap(m=>[m.inTotal,m.outTotal]))
+    const tall=v=>v>0?Math.max(7,Math.round(100*v/peak))+'%':'0px'
+    return months.map(m=>({...m,inHeight:tall(m.inTotal),outHeight:tall(m.outTotal)}))
   })
   const yearCount=computed(()=>journalMonths.value.reduce((sum,m)=>sum+m.count,0))
   function openMonth(key){
     clearFilters()
     filters.year=key.slice(0,4)
     filters.month=key
+    recordsView.value='list'
+    expandedMonths.value=new Set([...expandedMonths.value,key])
     setActiveTab('records')
   }
   const overviewLastUpdated=computed(()=>{
@@ -9699,7 +9767,6 @@ setup(){
   // 账本里存的类型值不变（入金 / 出金 / 互转），界面上换成大家都懂的说法。
   function typeLabel(type){return{入金:'投入',出金:'取出',互转:'转移'}[type]||type||''}
   function typeTone(type){return{入金:'in',出金:'out',买入:'buy',卖出:'sell',互转:'transfer'}[type]||'sell'}
-  function typeTagClass(type){return'tag-'+typeTone(type)}
   function typeColor(type){return{入金:'var(--flow-in)',出金:'var(--flow-out)',买入:'var(--blue)',卖出:'var(--purple)',互转:'var(--muted)'}[type]||'var(--purple)'}
   function reviewDayAmountTone(cell){
     const directions=new Set((cell.entryTypes||[]).map(type=>type==='入金'||type==='买入'?'in':type==='出金'||type==='卖出'?'out':'other'))
@@ -11173,11 +11240,11 @@ setup(){
       if(!mm.has(k))mm.set(k,{m:k,i:0,o:0});const r=mm.get(k)
       if(e.type==='入金')r.i+=amountCNY(e);else r.o+=amountCNY(e)
     })
-    ;[...mm.values()].sort((a,b)=>a.m<b.m?-1:1).forEach(r=>{const n=r.o-r.i;cum+=n;mRows.push({'月份':r.m,'入金合计':r.i,'出金合计':r.o,'月度盈亏':n,'累计盈亏':cum})})
+    ;[...mm.values()].sort((a,b)=>a.m<b.m?-1:1).forEach(r=>{const n=r.o-r.i;cum+=n;mRows.push({'月份':r.m,'入金合计':r.i,'出金合计':r.o,'月度净取出':n,'累计净取出':cum})})
     const statR=[
       {'统计项':'总入金','金额（元）':totalIn.value},
       {'统计项':'总出金','金额（元）':totalOut.value},
-      {'统计项':'净盈亏','金额（元）':netPL.value},
+      {'统计项':'净取出（取出减投入）','金额（元）':netPL.value},
       {'统计项':'回本比例','金额（元）':roi.value},
       {'统计项':'持仓市值','金额（元）':holdingsValue.value},
       {'统计项':'已实现盈亏','金额（元）':realizedPL.value},
@@ -11393,28 +11460,21 @@ setup(){
     const tickColor=cssVar('--muted','#8C95A5')
     const gridColor=cssVar('--chart-grid','rgba(140,149,165,.12)')
     const borderColor=cssVar('--border','rgba(140,149,165,.20)')
-    const red=cssVar('--chart-color-2','#5e4545')
-    const green=cssVar('--chart-color-4','#9b965f')
-    const blue=cssVar('--chart-color-3','#b0b3a2')
-    const accent=cssVar('--chart-color-5','#f79b45')
     const labels=rows.map(r=>r.key)
-    const netData=rows.map(r=>r.net)
-    const cumData=rows.map(r=>r.cum)
-    const inData=rows.map(r=>r.inTotal)
-    const outData=rows.map(r=>r.outTotal)
+    // 只画投入和取出两根柱子：净投入、累计净投入在下面的卡片和表格里，叠在一张图上反而看不清。
+    const bar=(label,key,color)=>({label,data:rows.map(r=>r[key]),backgroundColor:color,borderRadius:2,maxBarThickness:18,categoryPercentage:.7,barPercentage:.9})
     chartInstance=new Chart(trendChart.value,{
-      type:'line',
+      type:'bar',
       data:{
         labels,
         datasets:[
-          {label:t('typeIn'),data:inData,borderColor:red,backgroundColor:'rgba(94,69,69,.08)',fill:true,tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2,pointHoverBackgroundColor:red},
-          {label:t('typeOut'),data:outData,borderColor:green,backgroundColor:'rgba(155,150,95,.08)',fill:true,tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2,pointHoverBackgroundColor:green},
-          {label:t('netPL'),data:netData,borderColor:blue,backgroundColor:'transparent',tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2,borderDash:[5,4],pointHoverBackgroundColor:blue},
-          {label:t('cumPL'),data:cumData,borderColor:accent,backgroundColor:'rgba(247,155,69,.08)',fill:true,tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2,pointHoverBackgroundColor:accent}
+          bar(t('typeIn'),'inTotal',cssVar('--flow-in','#16181c')),
+          bar(t('typeOut'),'outTotal',cssVar('--flow-out','#3a5a80'))
         ]
       },
       options:{
         responsive:true,maintainAspectRatio:false,
+        animation:false,
         interaction:{mode:'index',intersect:false},
         plugins:{
           legend:{position:'top',labels:{color:tickColor,font:{size:11},boxWidth:12,padding:16,usePointStyle:true}},
@@ -11426,8 +11486,8 @@ setup(){
           }
         },
         scales:{
-          x:{ticks:{color:tickColor,font:{size:10},maxRotation:0,autoSkipPadding:12,maxTicksLimit:narrowScreen()?4:12},grid:{color:gridColor},border:{color:borderColor}},
-          y:{ticks:{color:tickColor,font:{size:10},callback:v=>showcaseMode.value?'••':(v>=1000||v<=-1000?(v/1000)+'k':v)},grid:{color:gridColor},border:{color:borderColor}}
+          x:{ticks:{color:tickColor,font:{size:10},maxRotation:0,autoSkipPadding:12,maxTicksLimit:narrowScreen()?4:12},grid:{display:false},border:{color:borderColor}},
+          y:{ticks:{color:tickColor,font:{size:10},maxTicksLimit:6,callback:v=>showcaseMode.value?'••':Number(v).toLocaleString(lang.value==='zh'?'zh-CN':'en-US',{notation:'compact'})},grid:{color:gridColor},border:{color:borderColor}}
         }
       }
     })
@@ -11523,7 +11583,7 @@ setup(){
     const curMonth=dayjs().format('YYYY-MM')
     const months=[...new Set(entries.value.map(e=>e.date?e.date.slice(0,7):'').filter(Boolean))].sort().reverse()
     const defaultMonth=months.includes(curMonth)?curMonth:(months[0]||curMonth)
-    expandedMonths.value=entries.value.length<=12?new Set([defaultMonth]):new Set()
+    expandedMonths.value=new Set([defaultMonth])
     // Apply root class since #app mount element isn't compiled by Vue 3
     // Only apply mobile tab class when viewport is mobile (<680px)
     const appEl=document.getElementById('app')
@@ -11590,14 +11650,14 @@ setup(){
     serverAutoSync.dispose()
   })
 
-  return{holdingAllocation,journalYear,bookYears,activeYear,yearIndex,journalMonths,yearCount,openMonth,c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeTagClass,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
-    APP_VERSION,updateReady,reloadForUpdate,typeLabel,plColors,setPlColors,showAllActions,visibleQuickActions,recentAccounts,recentEntries,quickMoreSummary,showCounterparty,LABEL_ICONS,quickHasAmount,visibleDestinations,monthInvested,accountRows,accountSummary,useHoldingsValue,homeValue,homeProfit,homeROI,balanceForm,openBalance,saveBalance,featureOn,setFeature,mobileTabs,railTabs,navActive,entries,sortedEntries,snapshots,importBatches,period,statTab,activeTab,workspaceTabs,setActiveTab,theme,themeLabel,THEMES,setTheme,showFilters,editingEntry,showSync,dataView,dataViews,showcaseMode,toggleShowcase,trendChart,posPieChart,assetColor,posPieColors,toast,form,filters,rules,syncCfg,syncStatus,syncProvider,serverAccount,serverAccountLabel,orbitAuthRequired,guestMode,continueAsGuest,accountReady,sessionGuardMessage,orbitLoginUrl,serverAdmin,serverRemote,serverLocalSummary,serverRemoteSummary,serverMigrationOpen,serverAutoSyncEnabled,cloudReady,cloudStatusLabel,submitServerAuth,openServerComparison,closeServerMigration,uploadLocalToServer,downloadServerToLocal,mergeServerAccounts,logoutServerAccount,loadServerAdmin,createServerInvitation,copyServerInvitation,toggleServerUser,revokeServerInvitation,formatAdminDate,adminInvitationStatus,reviewNote,reviewSavedAt,reviewChecklist,reviewDayNote,reviewDayNoteSavedAt,reviewView,reviewViews,
+  return{NAV_ICONS,debtMonths,debtRule,debtHistory,debtHistoryFilter,debtHistoryAll,debtHistoryShown,holdingAllocation,listedEntries,hiddenTradeCount,netWord,netTone,fmtNetIn,flowTitle,flowNote,RECORDS_VIEWS,recordsView,setRecordsView,journalYear,bookYears,activeYear,yearIndex,journalMonths,yearCount,openMonth,c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
+    APP_VERSION,updateReady,reloadForUpdate,typeLabel,plColors,setPlColors,showAllActions,offeredActions,visibleQuickActions,recentAccounts,recentEntries,quickMoreSummary,showCounterparty,LABEL_ICONS,quickHasAmount,visibleDestinations,monthInvested,accountRows,accountSummary,useHoldingsValue,homeValue,homeProfit,homeROI,balanceForm,openBalance,saveBalance,featureOn,setFeature,mobileTabs,railTabs,navActive,entries,sortedEntries,snapshots,importBatches,period,statTab,activeTab,workspaceTabs,setActiveTab,theme,themeLabel,THEMES,setTheme,showFilters,editingEntry,showSync,dataView,dataViews,showcaseMode,toggleShowcase,trendChart,posPieChart,assetColor,posPieColors,toast,form,filters,rules,syncCfg,syncStatus,syncProvider,serverAccount,serverAccountLabel,orbitAuthRequired,guestMode,continueAsGuest,accountReady,sessionGuardMessage,orbitLoginUrl,serverAdmin,serverRemote,serverLocalSummary,serverRemoteSummary,serverMigrationOpen,serverAutoSyncEnabled,cloudReady,cloudStatusLabel,submitServerAuth,openServerComparison,closeServerMigration,uploadLocalToServer,downloadServerToLocal,mergeServerAccounts,logoutServerAccount,loadServerAdmin,createServerInvitation,copyServerInvitation,toggleServerUser,revokeServerInvitation,formatAdminDate,adminInvitationStatus,reviewNote,reviewSavedAt,reviewChecklist,reviewDayNote,reviewDayNoteSavedAt,reviewView,reviewViews,
     importPreview,importPreviewRows,importMergeRows,importAfterStats,cancelImportPreview,confirmImportMerge,confirmImportOverwrite,
     syncPreview,syncPreviewRows,cancelSyncPreview,confirmSyncMerge,confirmSyncForcePush,syncing,lastSyncedAt,lastChangeAt,
     totalIn,totalOut,netPL,roi,fmtQtyNum,holdingsValue,realizedPL,trueReturn,trueROI,hasTrackedHoldings,netInvested,capitalChart,capitalCurve,capitalCurveView,capitalRange,setCapitalRange,CAPITAL_RANGES,capitalWindowDelta,allExchanges,allAssetTypes,allTags,allYears,allMonths,setFlowYear,quickAction,quickActions,quickActionInfo,quickAmountLabel,isFxDeposit,fxTargetAmount,tradeAmountPreview,quickCanSave,showQuickMore,quickNoteLabel,quickNotePlaceholder,quickReasonOptions,addingQuickTag,newQuickTag,quickTagInput,startQuickTag,cancelQuickTag,commitQuickTag,quickTemplates,quickTargetMarkets,quickTargetOptions,quickTargetQuery,quickTargetSearching,quickTargetPlaceholder,quickTargetHint,setQuickAction,handleCashCurrencyChange,quickTagActive,toggleQuickTag,applyQuickTemplate,applyQuickTemplateKey,applyQuickPosition,applyQuickTarget,resetQuickTargetSearch,onQuickTargetInput,syncTradeAmount,matchedIds,matchCount,filteredStats,hasActiveFilter,activeFilterCount,periodRows,cashflowRows,cashflowOverview,exchangeRows,assetTypeRows,tagRows,periodCompare,REVIEW_RANGES,reviewRange,reviewYear,reviewYears,reviewRangeMeta,reviewScopeText,reviewSummary,recentReviewEntries,setReviewRange,setReviewYear,largeTxList,insightSummary,insightAdvice,reviewSignals,reviewCalendar,reviewCalendarMonth,reviewSelectedDate,reviewSelectedDateLabel,reviewCalendarAtStart,reviewCalendarAtEnd,selectedReviewEntries,selectedReviewSignals,reviewTimeline,changeReviewMonth,goReviewCurrentMonth,selectReviewDate,reviewTypeTone,reviewDayAmountTone,fmtCalendarAmount,saveReviewDayNote,
     behaviorAnalysis,psychoTags,behaviorAdvice,
 
-    fmt,fmtUnits,fmtPct,amountCNY,isFxEntry,fxEntryTargetAmount,fxEntryRate,fxTargetFromSource,parseTags,tagsText,normalizeAssetType,rowClass,toggleEx,toggleAssetType,toggleTag,clearFilters,scrollToFirstMatch,openEditModal,saveEditEntry,editingDetail,
+    fmt,fmtUnits,fmtPct,amountCNY,isFxEntry,fxEntryTargetAmount,fxEntryRate,fxTargetFromSource,parseTags,tagsText,normalizeAssetType,toggleEx,toggleAssetType,toggleTag,clearFilters,scrollToFirstMatch,openEditModal,saveEditEntry,editingDetail,
     platformSuggestions,editPlatformSuggestions,rateLoading,fetchRate,
     groupedEntries,expandedMonths,toggleMonth,isMonthOpen,expandAllMonths,collapseAllMonths,
     addEntry,copyLast,removeEntry,updateField,clearData,loadDemo,
@@ -11605,7 +11665,7 @@ setup(){
     saveSyncConfig,syncPush,syncPull,syncAuto,saveRules,saveReviewNote,saveChecklist,loadReview,
     exportExcel,exportJSON,importExcel,importJSON,showToast,dayjs,
     t,lang,
-    overviewFunding,overviewMonths,positions,posForm,posRows,allPositionRows,posSummary,positionRowsSorted,selectedPositionId,selectedPosition,selectedPositionAllocation,selectPosition,overviewTopPositions,overviewAllocation,overviewLastUpdated,addPosition,removePosition,updatePosition,createPositionFlow,fetchPosPrices,showPosForm,posSymbolSearch,showSymbolPicker,posSearchResults,posSearching,posResultsShown,posMarket,POS_MARKETS,onPosSearchInput,selectEmResult,selectCryptoQuick,cryptoQuickList,expandedPosFlows,togglePosFlow,
+    positions,posForm,posRows,allPositionRows,posSummary,positionRowsSorted,selectedPositionId,selectedPosition,selectedPositionAllocation,selectPosition,overviewAllocation,overviewLastUpdated,addPosition,removePosition,updatePosition,createPositionFlow,fetchPosPrices,showPosForm,posSymbolSearch,showSymbolPicker,posSearchResults,posSearching,posResultsShown,posMarket,POS_MARKETS,onPosSearchInput,selectEmResult,selectCryptoQuick,cryptoQuickList,expandedPosFlows,togglePosFlow,
     showDashCfg,dashPanels,dashVisible,toggleDashPanel,moveDashPanel,resetDashboard,DASH_DEFAULT,dashLabels,
     ASSET_TYPES,getPlatforms,assetColor,
     apiTokens,apiTokensLoading,apiTokenName,apiTokenCreating,apiTokenPlain,apiTokenDebts,apiFeedBase,

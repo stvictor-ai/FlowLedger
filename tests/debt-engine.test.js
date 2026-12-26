@@ -193,3 +193,49 @@ test('a monthly cap warns anyone, with or without loans', () => {
   })
   assert.equal(already.warnings.find(w => w.key === 'cap').level, 'danger')
 })
+
+test('repayment history lists every loan together and never adds interest to principal', () => {
+  const list = loans()
+  list[0].repayments = [{ id: 'i1', date: '2026-10-15', principal: 0, interest: 120, dueDate: '2026-10-15' }]
+  const entries = [{ id: 'w', type: '出金', date: '2026-11-02', amount: 800, currency: 'CNY', destination: 'repay', loanId: 'c' }]
+  const views = Debt.loanViews(list, { today: '2026-11-20', entries, amountCNY })
+  const all = Debt.repaymentHistory(views)
+  assert.deepEqual(all.rows.map(r => [r.date, r.loanId]), [['2026-11-02', 'c'], ['2026-10-25', 'b'], ['2026-10-15', 'a']])
+  assert.equal(all.principal, 2300)
+  assert.equal(all.interest, 120)
+  assert.equal(Debt.repaymentHistory(views, { kind: 'interest' }).rows.length, 1)
+  assert.equal(Debt.repaymentHistory(views, { kind: 'interest' }).principal, 0)
+  assert.deepEqual(Debt.repaymentHistory(views, { from: '2026-10-16', to: '2026-10-31' }).rows.map(r => r.id), ['r1'])
+  assert.equal(Debt.repaymentHistory(views, { loanId: 'a' }).allCount, 3)
+})
+
+test('monthly targets count principal only, across a year boundary', () => {
+  const list = loans()
+  list[1].repayments = [
+    { id: 'x', date: '2026-12-26', principal: 1000, interest: 0 },
+    { id: 'y', date: '2027-01-05', principal: 600, interest: 90 }
+  ]
+  const views = Debt.loanViews(list, { today: '2027-01-10' })
+  const goals = Debt.findPlan([{ ...plan, monthFloor: 1000, monthGoal: 2000 }])
+  const result = Debt.monthlyRepaid(views, goals, '2027-01-10', 6)
+  assert.deepEqual(result.months.map(m => m.key), ['2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01'])
+  assert.deepEqual(result.months.slice(-2).map(m => [m.paid, m.level]), [[1000, 'floor'], [600, 'none']])
+  assert.equal(result.left, 400)
+  // 只剩 100 本金时，还清就够了，不用凑满目标
+  const nearlyDone = Debt.loanViews([{ ...list[1], principal: 1700 }], { today: '2027-01-10' })
+  assert.equal(Debt.monthlyRepaid(nearlyDone, goals, '2027-01-10', 6).left, 100)
+})
+
+test('the invest-and-repay rule compares this month only and speaks up before a deposit', () => {
+  const views = Debt.loanViews(loans(), { today: '2026-10-28' })
+  const rule = Debt.findPlan([{ ...plan, rulePer: 500, ruleRepay: 250 }])
+  const entries = [
+    { id: '1', type: '入金', date: '2026-10-02', amount: 4000, currency: 'CNY' },
+    { id: '2', type: '入金', date: '2026-09-02', amount: 9000, currency: 'CNY' }
+  ]
+  assert.deepEqual(Debt.repayRule(entries, views, rule, '2026-10-28', amountCNY), { per: 500, repay: 250, invested: 4000, due: 2000, repaid: 1500, left: 500 })
+  assert.equal(Debt.repayRule(entries, views, Debt.findPlan([plan]), '2026-10-28', amountCNY), null)
+  assert.equal(Debt.repayRule(entries, [], rule, '2026-10-28', amountCNY), null)
+  const warned = Debt.depositWarnings({ entries: [], form: { date: '2026-10-28', amountCNY: 1000 }, views, plan: rule, today: '2026-10-28', amountCNY })
+  assert.match(warned.warnings.find(w => w.key === 'rule').text, /这笔要同步还 ¥500 贷款/)
+})

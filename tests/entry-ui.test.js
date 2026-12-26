@@ -65,3 +65,35 @@ test('no text in the stylesheet is smaller than 11px', () => {
   assert.ok(sizes.length > 100)
   assert.ok(Math.min(...sizes) >= 11, `smallest font-size is ${Math.min(...sizes)}px`)
 })
+
+test('money moving in or out is called net invested, never profit, in the statistics', () => {
+  const records = html.slice(html.indexOf('<section id="records"'), html.indexOf('<section id="review"'))
+  assert.doesNotMatch(records, />盈亏</)
+  assert.doesNotMatch(records, /net>=0\?'var\(--(blue|green|gain)\)'/)
+  assert.match(records, /v-show="recordsView==='list'"/)
+  assert.match(records, /v-show="recordsView==='stats'"/)
+})
+
+test('the month bars on the home page are drawn from amounts, not from the number of entries', () => {
+  const body = html.slice(html.indexOf('const journalMonths='), html.indexOf('const yearCount='))
+  assert.match(body, /row\.inTotal\+=amountCNY\(e\)/)
+  assert.match(body, /Math\.max\(1,\.\.\.months\.flatMap\(m=>\[m\.inTotal,m\.outTotal\]\)\)/)
+})
+
+test('loans and holdings can be reached from the home page, which is the only way on a phone', () => {
+  const home = html.slice(html.indexOf('home-more"'), html.indexOf('home-recent"'))
+  assert.match(home, /v-if="featureOn\.loans" type="button" class="overview-row" @click="setActiveTab\('debts'\)"/)
+  assert.match(home, /v-if="featureOn\.positions" type="button" class="overview-row" @click="setActiveTab\('positions'\)"/)
+})
+
+test('holdings and trades stay hidden until asked for, and the page says how many are hidden', () => {
+  assert.match(html, /positions:featurePrefs\.positions\?\?false/)
+  assert.match(html, /v-if="hiddenTradeCount" class="hidden-trades"/)
+})
+
+test('no text expression has "<" directly before a letter, which the browser reads as a tag', () => {
+  // 模板直接写在页面里，先由浏览器解析：{{ a<b }} 会被当成 <b> 标签，整页变空白。
+  const app = html.slice(html.indexOf('<div id="app"'), html.lastIndexOf('<script>'))
+  const bad = [...app.matchAll(/\{\{([^{}]|\{[^{}]*\})*?\}\}/g)].map(m => m[0]).filter(t => /<[a-zA-Z/!]/.test(t))
+  assert.deepEqual(bad, [])
+})

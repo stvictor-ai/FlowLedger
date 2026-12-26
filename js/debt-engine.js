@@ -113,6 +113,11 @@
       paydayDom: Math.min(31, Math.max(1, Math.floor(number(plan && plan.paydayDom)) || 20)),
       monthlyPlan: Math.max(0, number(plan && plan.monthlyPlan)),
       nudge: plan ? plan.nudge !== false : true,
+      // 每月还本金的两档目标，和「每投入多少，同步还多少」的约定。0 = 没定。
+      monthFloor: Math.max(0, number(plan && plan.monthFloor)),
+      monthGoal: Math.max(0, number(plan && plan.monthGoal)),
+      rulePer: Math.max(0, number(plan && plan.rulePer)),
+      ruleRepay: Math.max(0, number(plan && plan.ruleRepay)),
       updatedAt: number(plan && plan.updatedAt)
     }
   }
@@ -430,6 +435,72 @@
     }
   }
 
+  // 所有贷款的还款排成一张表，还本金和付利息分开合计，不混在一起加。
+  // 筛选：loanId / kind（principal、interest）/ from ~ to（两头都含）。
+  function repaymentHistory(views, filter) {
+    const f = filter || {}
+    const all = []
+    for (const v of views || []) {
+      for (const r of v.repayments) {
+        all.push({ ...r, key: v.id + '/' + r.id, loanId: v.id, loanName: v.name || '未命名贷款' })
+      }
+    }
+    const rows = all.filter(r =>
+      (!f.loanId || r.loanId === f.loanId) &&
+      (f.kind === 'principal' ? r.principal > 0 : f.kind === 'interest' ? r.interest > 0 : true) &&
+      (!f.from || r.date >= f.from) && (!f.to || r.date <= f.to))
+      .sort((a, b) => b.date.localeCompare(a.date) || a.key.localeCompare(b.key))
+    return {
+      rows,
+      allCount: all.length,
+      principal: f.kind === 'interest' ? 0 : round2(rows.reduce((s, r) => s + r.principal, 0)),
+      interest: f.kind === 'principal' ? 0 : round2(rows.reduce((s, r) => s + r.interest, 0))
+    }
+  }
+
+  // 每月还了多少本金，对照自己定的保底和冲刺。利息是必须付的，不算进目标。
+  function monthlyRepaid(views, plan, today, count) {
+    const [y, m] = today.split('-').map(Number)
+    const months = Array.from({ length: count || 6 }, (_, i) => {
+      const d = new Date(Date.UTC(y, m - (count || 6) + i, 1))
+      return { key: d.toISOString().slice(0, 7), month: d.getUTCMonth() + 1, paid: 0 }
+    })
+    const byKey = new Map(months.map(row => [row.key, row]))
+    let remaining = 0
+    for (const v of views || []) {
+      if (!v.closed) remaining += v.remaining
+      for (const r of v.repayments) {
+        const row = r.date <= today && byKey.get(r.date.slice(0, 7))
+        if (row) row.paid = round2(row.paid + r.principal)
+      }
+    }
+    const floor = number(plan && plan.monthFloor)
+    const goal = Math.max(floor, number(plan && plan.monthGoal))
+    for (const row of months) row.level = goal > 0 && row.paid >= goal ? 'goal' : floor > 0 && row.paid >= floor ? 'floor' : 'none'
+    const current = months[months.length - 1]
+    const next = current.paid < floor ? floor : goal
+    return {
+      months, current, floor, goal,
+      peak: Math.max(1, goal, ...months.map(row => row.paid)),
+      // 剩下的本金比目标还少时，还清就行，不用再凑。
+      left: round2(Math.min(Math.max(0, remaining), Math.max(0, next - current.paid)))
+    }
+  }
+
+  // 「每投入 per 元，同步还 repay 元」。只看本月：投了多少、按约定该还多少本金、已经还了多少。
+  function repayRule(entries, views, plan, today, amountCNY) {
+    const per = number(plan && plan.rulePer)
+    const repay = number(plan && plan.ruleRepay)
+    const owes = (views || []).some(v => !v.closed)
+    if (!(per > 0 && repay > 0) || !owes) return null
+    const month = today.slice(0, 7)
+    const invested = round2((entries || []).reduce((s, e) =>
+      e && e.type === '入金' && String(e.date || '').slice(0, 7) === month ? s + amountCNY(e) : s, 0))
+    const repaid = monthlyRepaid(views, plan, today, 1).current.paid
+    const due = round2(invested * repay / per)
+    return { per, repay, invested, due, repaid, left: round2(Math.max(0, due - repaid)) }
+  }
+
   // 入金前的冷静提醒。原来每笔都弹 confirm，几乎每次都被点掉；现在只在真有风险时
   // 出现，并且带上下文：还欠多少、本月第几笔。level: info < warn < danger。
   function depositWarnings(input) {
@@ -456,6 +527,10 @@
       else if (due) text += `，${due.date} 要还 ¥${due.amount.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`
       if (amount > 0) text += `。这 ¥${amount.toLocaleString('zh-CN', { maximumFractionDigits: 2 })} 本可以先还掉`
       out.push({ level: nth >= 2 ? 'danger' : 'warn', key: 'debt', text: text + '。' })
+    }
+    if (owed.totalOwed > 0 && amount > 0 && plan && plan.rulePer > 0 && plan.ruleRepay > 0) {
+      const yuan = value => value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })
+      out.push({ level: 'warn', key: 'rule', text: `按你的规矩（每投入 ¥${yuan(plan.rulePer)}，同步还 ¥${yuan(plan.ruleRepay)}），这笔要同步还 ¥${yuan(round2(amount * plan.ruleRepay / plan.rulePer))} 贷款。` })
     }
     if (nth >= 2 && (owed.totalOwed > 0 || nth >= 4)) {
       out.push({ level: nth >= 4 ? 'danger' : 'warn', key: 'month', text: `本月第 ${nth} 笔投入，合计 ¥${monthTotal.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}。` })
@@ -517,6 +592,9 @@
     addDays,
     checkOff,
     daysBetween,
+    monthlyRepaid,
+    repayRule,
+    repaymentHistory,
     depositWarnings,
     findPlan,
     isLoan,
