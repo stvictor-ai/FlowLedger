@@ -544,3 +544,11 @@ test('a page from before notes and settings synced cannot drop them', async t =>
   assert.deepEqual(debts.map(item => item.id).sort(), ['balance:基金账户', 'loan-1', 'note:day:2026-11-20', 'prefs:rules'].sort())
   assert.equal(debts.find(item => item.id === 'balance:基金账户').value, 9000)
 })
+
+test('schema 5 clients preserve daily wealth observations unless explicitly deleted',()=>{
+  const day={kind:'wealth',id:'wealth:2026-12-27',day:'2026-12-27',assets:1500,principal:200}
+  const input={entries:[],debts:[],deletedIds:{},deletedDebtIds:{}}
+  assert.deepEqual(protectFromOutdatedClient(input,[],5,[day]).debts,[day])
+  input.deletedDebtIds[day.id]=1
+  assert.deepEqual(protectFromOutdatedClient(input,[],5,[day]).debts,[])
+})

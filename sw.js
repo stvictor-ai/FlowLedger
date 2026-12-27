@@ -1,4 +1,4 @@
-const CACHE_NAME = 'touji-v2026-12-27-3';
+const CACHE_NAME = 'touji-v2026-12-27-5';
 
 const APP_ASSETS = [
   './js/entry-engine.js',
@@ -7,6 +7,8 @@ const APP_ASSETS = [
   './js/server-sync.js',
   './js/debt-engine.js',
   './js/account-engine.js',
+  './js/wealth-engine.js',
+  './js/finance-engine.js',
   './js/position-engine.js',
   './js/prefs-sync.js',
   './js/c2c-import.js'

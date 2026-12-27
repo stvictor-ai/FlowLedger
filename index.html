@@ -18,6 +18,9 @@ const ledgerSkins=(()=>{
     {key:'rose',label:'玫瑰',meta:'#fbf5f7',primary:'338 46% 40%',panel:'#432434',lines:['#ffafcc','#b7c9ff'],flows:['#b64e7d','#6379be'],rotate:167},
     {key:'slate',label:'石墨',meta:'#f4f5f6',primary:'214 15% 28%',panel:'#23262c',lines:['#e6edf6','#e9b778'],flows:['#566273','#ac752b'],rotate:30},
     {key:'sky',label:'晴空',base:'sky',meta:'#cfe6f8',primary:'208 64% 45%',panel:'#133e67',lines:['#8cdcff','#ffd28f'],flows:['#2a78bd','#bf7d2d']},
+    {key:'midnight',label:'午夜蓝',base:'neon',night:true,meta:'#0b1120',primary:'216 100% 76%',panel:'#15284a',lines:['#88b9ff','#7aded5'],flows:['#87afff','#73dad4']},
+    {key:'plum',label:'暗紫',base:'neon',night:true,meta:'#161121',primary:'267 90% 81%',panel:'#302044',lines:['#c5a1ff','#ffbaae'],flows:['#c7a0ff','#ffafa0']},
+    {key:'noir',label:'黑金',base:'neon',night:true,meta:'#11110f',primary:'41 76% 68%',panel:'#2a2419',lines:['#f9d17c','#b9c3de'],flows:['#f3c873','#acbad8']},
     {key:'neon',label:'霓虹',base:'neon',meta:'#07080b',primary:'155 48% 57%',panel:'#10201c',lines:['#70e1b7','#99bcff'],flows:['#5cc79a','#7f9cc4']}
   ]
   function apply(name){
@@ -25,6 +28,7 @@ const ledgerSkins=(()=>{
     const root=document.documentElement
     root.dataset.theme=item.base||'mist'
     root.dataset.skin=item.key
+    root.toggleAttribute('data-night',!!item.night)
     const colors={
       ground:item.meta,primary:item.primary,hue:item.primary.split(' ')[0],rotate:(item.rotate||0)+'deg',
       panel:item.panel,in:item.lines[0],out:item.lines[1],deposit:item.flows[0],withdraw:item.flows[1]
@@ -65,6 +69,8 @@ const ledgerSkins=(()=>{
 <script src="js/server-sync.js"></script>
 <script src="js/debt-engine.js"></script>
 <script src="js/account-engine.js"></script>
+<script src="js/wealth-engine.js"></script>
+<script src="js/finance-engine.js"></script>
 <script src="js/position-engine.js"></script>
 <script src="js/prefs-sync.js"></script>
 <script src="js/c2c-import.js"></script>
@@ -5054,6 +5060,265 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
   .skin-picker{gap:6px}
   #app .me-row:has(.skin-toggle){flex-wrap:wrap}
 }
+/* V3.1 对比度与动效。三种夜间皮肤沿用霓虹的深色控件。 */
+html[data-night]{
+  --primary:var(--skin-primary);--ring:var(--primary);--book:hsl(var(--primary));
+  --background:var(--skin-hue) 33% 8%;--card-token:var(--skin-hue) 26% 12%;--input-token:var(--skin-hue) 22% 15%;
+  --muted-token:var(--skin-hue) 20% 16%;--accent-token:var(--skin-hue) 25% 24%;--border-token:var(--skin-hue) 19% 23%;
+  --sidebar:var(--card-token);--popover:var(--card-token);--muted-foreground:var(--skin-hue) 13% 72%;
+  --wash:hsl(var(--muted-token));--rule:hsl(var(--border-token));--paper:hsl(var(--card-token));
+  --flow-in:var(--skin-deposit);--flow-out:var(--skin-withdraw);--secondary:var(--primary)
+}
+html[data-night] body{background:var(--skin-ground)}
+html[data-night] #app{
+  --home-radius:14px;
+  & :is(.terminal-rail,.me-group,.overview-wealth,.overview-allocation,.overview-module,.panel,.workspace-tabs,.responsive-head,.review-summary-cell,.position-summary-strip){
+    border-color:var(--rule);border-radius:14px!important;box-shadow:none}
+  & :is(.terminal-rail,.me-group,.workspace-tabs,.responsive-head,.home-month,.home-more,.home-now,.home-accounts,.home-recent,.wealth-ledger){background:var(--paper)}
+  & :is(.me-group h3,.text-command,.back-home,.nav-glyph,.rail-entry-btn,.overview-dashboard-actions .btn){color:var(--book)}
+  & :is(.btn-primary,.rail-entry-btn,.workspace-tab.is-add .workspace-icon){color:var(--skin-ground);background:var(--book);box-shadow:none;border-color:var(--book);border-radius:9px}
+  & :is(.terminal-nav button,.skin-toggle button,.workspace-tab,.review-range-tabs button,.review-mode-button).active{
+    color:var(--book);background:var(--wash);border-color:transparent;box-shadow:none}
+  & .folio{color:var(--text);font:650 23px/1.4 var(--font-sans)!important}
+  & .folio span,& .ledger-etch{display:none}
+  & .terminal-rail-meta{margin-top:auto;background:var(--wash);border:0}
+  & .due-sheet{border-radius:14px;background:color-mix(in srgb,var(--paper),#a15b1a 10%)}
+  & :is(.form-input,.btn,.skin-toggle){border-radius:8px}
+  & .home-curve{border:1px solid var(--rule)}
+  & .gain-neutral{color:var(--text)}
+}
+#app .home-board,#app .wealth-lead,#app .debt-panel{font-variant-numeric:tabular-nums lining-nums}
+#app .wealth-lead .overview-balance-value{display:block;margin:4px 0 6px;line-height:1.12}
+#app .overview-balance-value small{font:inherit;font-size:.55em;letter-spacing:-.015em;color:var(--muted)}
+#app .monthly-change{display:flex;flex-wrap:wrap;align-items:baseline;margin:6px 0 19px;font-size:12px;gap:6px;color:var(--muted)}
+.monthly-change b{font-size:14px}
+#app .wealth-lead .due-sheet{display:flex;gap:12px;padding:18px 20px}
+.range32,.curve-modes{display:inline-flex;gap:3px;align-items:center}
+.range32{padding:3px;border-radius:9px;background:var(--wash)}
+.range32 button,.curve-modes button,.schedule-link{font:550 13px/1.25 var(--font-sans);letter-spacing:0;min-height:32px;padding:0 11px;border-radius:7px;white-space:nowrap;color:inherit}
+#app .range32 button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px #131c321a;color:var(--book)}
+#app .due-head .range32{background:#93541c12}
+#app .due-head .range32 button[aria-pressed=true]{background:#fff;color:#8a471d}
+#app .due-head .schedule-link{color:#90501f;padding:0 2px}
+html[data-theme="neon"] #app .schedule-link{color:#ffd2a0}
+#app .plan-body{display:flex;flex-direction:column;align-items:stretch;text-align:left;color:inherit;background:none;width:100%;gap:2px}
+.plan-sum{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-size:14px;font-weight:600;gap:4px}
+#app .plan-sum .due-total{font-size:clamp(21px,2vw,29px);margin:0 0 6px}
+#app .due-late{font-size:13px;color:var(--red)}
+#app .curve-modes button{padding:0 9px 4px;color:#c3cbdb;border-bottom:2px solid transparent;border-radius:0;font-size:14px}
+#app .curve-modes button[aria-pressed=true]{color:#fff;border-color:var(--skin-in);font-weight:650}
+#app .capital-curve-head{flex-wrap:wrap;gap:8px}
+#app .capital-delta{min-height:20px;align-items:center;margin:12px 0}
+#app .chart-foot{color:#c5cede;font-size:12px;line-height:1.5;margin-top:10px}
+#app .wealth-ledger{order:1}
+.wealth-ledger header{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600}
+.wealth-ledger small,.class-note{display:block;font-size:12px;line-height:1.6;color:var(--muted);font-weight:400}
+.class-note{margin:10px 0}
+.metric-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px;margin:16px 0 10px}
+.metric-list div{display:grid;gap:5px}
+.metric-list span{font-size:12px;color:var(--muted)}
+.metric-list strong{font-size:17px;overflow-wrap:anywhere;letter-spacing:-.015em}
+.mix-line{display:grid;grid-template-columns:auto 1fr auto minmax(26%,auto);align-items:center;font-size:14px;gap:12px;border-top:1px solid var(--rule);padding:14px 0}
+.mix-line span{color:var(--muted);font-size:12px}
+.mix-line b{text-align:right;overflow-wrap:anywhere}
+#app .home-account{gap:9px}
+.brand32{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:var(--brand);color:white;font-weight:700;font-size:12px;box-shadow:inset 0 0 0 1px #ffffff26}
+.brand32 svg{width:25px;height:25px;fill:currentColor}
+#app .home-account-main small{font-size:11px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#app .home-account-main small .mix-key{width:6px;height:6px}
+#app .home-account-value{min-width:0}
+#app .overview-allocation-head{display:flex;align-items:center;justify-content:space-between}
+#app .overview-allocation-head h2{font-size:16px}
+@media(max-width:1200px){
+  #app .capital-range button,#app .curve-modes button{padding-inline:6px}
+}
+@media(max-width:900px){
+  #app .home-board .wealth-ledger{order:1}
+  #app .home-board .home-curve{order:-2}
+}
+@media(max-width:760px){
+  #app .wealth-lead .due-sheet{padding:12px 14px;gap:9px}
+  #app .wealth-lead .due-head{gap:4px}
+  #app .wealth-lead .monthly-change{margin-bottom:13px}
+  #app .range32 button,#app .schedule-link{padding-inline:8px;font-size:12px;min-height:32px}
+  #app .capital-curve-head{gap:5px}
+  #app .curve-modes button{font-size:13px;padding-inline:6px}
+  #app .home-board .capital-range button{font-size:12px;padding-inline:6px}
+  #app .home-board .capital-range{margin-left:auto}
+  #app .metric-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #app .metric-list strong{font-size:16px}
+  #app .brand32{width:30px;height:30px;border-radius:8px}
+  #app .home-account{gap:7px}
+  #app .home-account-main strong{white-space:normal;overflow-wrap:anywhere}
+  #app .home-account-value strong{font-size:15px}
+  #app .home-account .btn{padding-inline:4px}
+  #app .home-account-main small .mix-key{display:none}
+}
+@media(max-width:370px){
+  #app .range32 button,#app .schedule-link{padding-inline:5px}
+  #app .plan-sum .due-total{font-size:19px}
+  #app .home-account .mix-pct{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  html,body,#app :is(.panel,.me-group,.overview-module,.terminal-rail,.workspace-tabs,.overview-wealth,.overview-allocation,.due-sheet){
+    transition:background-color .22s,border-color .22s,color .18s}
+  #app :is(.range32 button,.curve-modes button,.skin-picker label){transition:background-color .16s,color .16s,border-color .16s}
+}
+#app .overview-balance-value small{margin-left:0}
+html[data-night] #app .terminal-nav button.active .nav-glyph{color:var(--skin-ground);background:var(--book)}
+html[data-theme="neon"] #app .due-head .range32 button[aria-pressed=true]{color:#ffdbb3;background:#ffba701f;box-shadow:0 0 0 1px #ffc98930}
+html[data-theme="neon"] #app .range32 button[aria-pressed=true]{background:hsl(var(--accent-token))}
+/* 金额、时间轴和报表沿用当前皮肤 */
+#app .home-board>.home-recent{grid-column:1/-1;order:10}
+#app .home-board.custom35 .home-col{display:contents}
+#app .home-board.custom35 :is(.overview-wealth,.overview-module,.overview-allocation){order:var(--rank35)!important;grid-column:auto;min-width:0}
+#app .home-board.custom35{align-items:start}
+#app .overview-dashboard-actions .focus35{display:none}
+#app .overview-dashboard-actions .btn{white-space:nowrap}
+#app .nearest35{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 12px;text-align:left;border-top:1px solid #b5824936;padding-top:12px;font:500 13px/1.5 var(--font-sans);color:inherit;overflow-wrap:anywhere}
+.nearest35 span:last-child{color:#914417}
+html[data-theme=neon] .nearest35 span:last-child{color:#ffbd84}
+.nearest35 span:first-child:before,.debt-event-what strong:before,.debt-loan-name strong:first-child:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--loan);margin-right:7px}
+#app .maturity35,#app .dialog35{background:var(--paper);color:var(--text);font:14px/1.5 var(--font-sans);font-variant-numeric:tabular-nums;border:1px solid var(--rule);border-radius:15px}
+#app .maturity35{padding:22px;margin:10px 0 16px}
+#app :is(.dialog35,.maturity35) h3{margin:0;font:650 17px/1.45 var(--font-sans);color:inherit;letter-spacing:0}
+#app :is(.dialog35,.maturity35) small,.note35{font:450 12px/1.6 var(--font-sans);color:var(--muted)}
+#app .note35{margin:12px 0 0}
+.row35,.module35,.reserve35,.period35,.marks35>div{display:flex;align-items:center;gap:10px}
+.row35{justify-content:space-between;flex-wrap:wrap}
+#app .link35{font:600 13px/1.5 var(--font-sans);color:var(--book);padding:4px 0}
+#app .link35:hover{text-decoration:underline}
+#app .goals35,.facts35{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:14px}
+#app .goals35>div{padding:15px 17px;background:var(--wash);border-radius:10px}
+#app .goals35 .row35 span{color:var(--book);font-weight:650}
+#app :is(.goals35,.facts35,.milestone35) strong{display:block;font:650 21px/1.4 var(--font-sans);letter-spacing:-.025em;margin-top:5px;overflow-wrap:anywhere}
+#app .goals35 strong small{font-size:14px}
+#app .bar35{position:relative;height:6px;background:color-mix(in srgb,var(--muted) 17%,transparent);margin:11px 0 8px;border-radius:10px}
+.bar35 i{display:block;height:100%;border-radius:inherit;background:var(--loan,var(--book))}
+.bar35 em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);border-radius:1px}
+.timeline-title{margin-top:22px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.milestone35{display:grid;grid-template-columns:135px minmax(160px,1.8fr) minmax(105px,1fr) minmax(105px,1fr);gap:8px 24px;padding:17px 0 17px 23px;position:relative;align-items:center;overflow-wrap:anywhere}
+.milestone35:before,.milestone35:after{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--rule)}
+.milestone35:after{top:32px;left:0;width:11px;height:11px;background:var(--loan);border-radius:50%;box-shadow:0 0 0 4px var(--paper)}
+.milestone35+.milestone35{border-top:1px solid var(--rule)}
+#app .milestone35 strong{font-size:18px;margin:2px 0}
+.milestone35 small{display:block}
+.milestone35 .row35 span{font-size:12px;color:var(--muted)}
+#app .urgent35{color:var(--red);font-weight:600}
+.reserve35{grid-column:1/-1;flex-wrap:wrap;padding:12px;border-radius:10px;background:var(--wash)}
+.reserve35 .form-input{width:160px}
+#app .dialog35{margin:auto;padding:0;width:min(540px,95vw);max-width:95vw;max-height:92dvh;overscroll-behavior:contain;box-shadow:0 20px 85px #080e2144}
+#app .dialog35:not([open]){display:none!important}
+#app .dialog35[open]{display:block!important}
+#app .report35{width:min(716px,95vw)}
+.dialog35::backdrop{background:#10193278;backdrop-filter:blur(4px)}
+html:has(.dialog35[open]){overflow:hidden}
+.tools35{position:sticky;top:0;z-index:2;background:var(--paper);padding:14px 22px;border-bottom:1px solid var(--rule)}
+#app :is(.dialog35,.maturity35) button{cursor:pointer}
+#app .dialog35 button:disabled{opacity:.42;cursor:default}
+#app .close35,.period35 button,.module35 button,.marks35 div button{width:34px;height:34px;background:var(--wash);border-radius:8px;color:inherit;font-size:17px;line-height:1}
+#app .close35{font-size:23px}
+.period35{gap:5px}
+.period35 input{background:transparent;color:inherit;border:0;font:600 14px var(--font-sans);width:128px;min-width:0}
+html[data-theme=neon] .period35 input{color-scheme:dark}
+.statement35{padding:22px 28px 18px}
+.mast35{background:var(--skin-panel);color:white;border-radius:11px;padding:21px 23px;margin-bottom:21px}
+.mast35 .row35 span{color:var(--skin-in);font-size:16px;letter-spacing:.06em}
+#app .mast35 small{color:#d5deeb;display:block}
+.statement-figure{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:end;margin-top:22px}
+.statement-figure strong{font-size:clamp(27px,4vw,38px);line-height:1.25;letter-spacing:-.04em;overflow-wrap:anywhere}
+.statement-figure b{font-size:22px}
+#app .facts35{display:flex;margin:11px 0 12px;gap:14px}
+.facts35>div{flex:1;min-width:0}
+#app .facts35 strong{margin:2px 0;font-size:20px}
+#app .statement35>.row35:has(h3),#app .statement35>.facts35+h3,.statement35 footer{padding-top:15px;margin-top:17px;border-top:1px solid var(--rule)}
+.statement35 footer{font-size:12px;color:var(--muted)}
+.config35{padding:18px 22px}
+.config35 .note35{margin-bottom:12px!important}
+.module35,.pref35{border-bottom:1px solid var(--rule);padding:6px 0}
+.module35 label{display:flex;align-items:center;gap:11px;margin-right:auto;cursor:pointer}
+.config35 input{width:17px;height:17px;accent-color:var(--book)}
+.pref35{padding:13px 0}
+.pref35 select.form-input{max-width:58%}
+.marks35>div{flex-wrap:wrap;gap:8px;margin:10px 0}
+#app .marks35 button[aria-pressed=true]{outline:2px solid var(--book);outline-offset:2px}
+#app :is(.dialog35,.maturity35) button:not(:disabled):hover{filter:brightness(.91)}
+#app :is(.dialog35,.maturity35,.overview-dashboard-actions) button:focus-visible{outline:2px solid var(--book);outline-offset:2px}
+@media(min-width:981px){
+  html[data-skin] #app.compact35{
+    & .home-board,& .home-col,& .wealth-lead{gap:12px}
+    & .overview-dashboard-head,& .wealth-lead,& .home-board{margin-bottom:10px}
+    & .home-board :is(.overview-wealth,.overview-module,.overview-allocation),& .maturity35,& .wealth-lead .due-sheet{padding:13px 16px}
+    & .overview-balance-value{font-size:39px}
+    & .capital-curve{height:148px;min-height:130px}
+    & .monthly-change{margin:4px 0 9px}
+    & .home-account,& .overview-row,& .milestone35,& .me-row,& .debt-event{padding-block:8px;min-height:0}
+    & .terminal-nav button{padding-block:8px;min-height:42px}
+    & .debt-block{padding-block:12px}
+  }
+}
+@media(max-width:980px){
+  #app .overview-dashboard-actions .focus35{display:inline-flex}
+  #app.immersive35 :is(.responsive-head,.workspace-tabs,.terminal-rail){display:none!important}
+  #app.immersive35{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:env(safe-area-inset-bottom)}
+  #app.immersive35 .overview-dashboard-head{position:sticky;top:0;z-index:20;background:var(--skin-ground);padding:8px 0}
+}
+@media(max-width:760px){
+  html[data-skin] #app .overview-dashboard-head{flex-wrap:wrap;gap:6px}
+  #app .overview-dashboard-actions{width:100%;justify-content:flex-start;gap:5px;flex-wrap:wrap}
+  #app .overview-dashboard-actions .btn{padding:6px;min-width:35px;min-height:36px}
+  #app .overview-dashboard-actions .report-open{margin-right:auto}
+  #app .maturity35{padding:15px}
+  #app .goals35{grid-template-columns:1fr;gap:7px}
+  #app .goals35>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:10px 12px}
+  #app .goals35 .row35{justify-content:start;font-size:13px}
+  #app .goals35 strong{margin:0;font-size:17px}
+  #app .goals35 :is(.bar35,div>small){grid-column:1/-1}
+  #app .goals35 .bar35{margin:5px 0}
+  .milestone35{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:18px;gap:11px}
+  .milestone35 .line35,.when35{grid-column:1/-1}
+  .when35{display:flex;justify-content:space-between}
+  .milestone35:after{top:22px}
+  .statement35,.config35{padding:15px}
+  .tools35{padding:10px 12px;gap:6px}
+  .period35{order:4;width:100%;justify-content:space-between}
+  #app .dialog35 .tools35 .range32 button{padding-inline:9px}
+  #app .dialog35 .tools35 .link35{font-size:12px}
+  .mast35{padding:15px;margin-bottom:15px}
+  .mast35 .row35{font-size:12px}
+  .mast35 .row35 span{font-size:13px}
+  .statement-figure{margin-top:14px}
+  .statement-figure b{font-size:17px}
+  #app .facts35{flex-direction:column;gap:6px}
+  #app .facts35>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #app .facts35 strong{font-size:16px}
+}
+@media print{
+  @page{size:A4;margin:16mm;background:white}
+  :root:has(.report35[open]){color-scheme:light!important}
+  #app .dialog35.report35[open]{margin:12mm 0 0!important;inset:0!important}
+  #app .report35 .bar35 i{background:#35499b}
+  html:has(.report35[open]),body:has(.report35[open]),#app:has(.report35[open]){display:block!important;overflow:visible!important;height:auto!important;margin:0!important;padding:0!important;background:white!important}
+  #app:has(.report35[open])>:not(.report35),.report35 .tools35{display:none!important}
+  #app .report35[open]{position:static!important;overflow:visible!important;max-height:none!important;max-width:none!important;width:100%!important;box-shadow:none;border:0;background:white;color:#162034;--rule:#ccd3de;--muted:#495568}
+  .report35::backdrop{background:none;backdrop-filter:none}
+  .statement35{padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+#app .principal35{display:block;width:100%;text-align:left;font:500 13px/1.45 var(--font-sans);color:var(--muted);margin-top:15px;overflow-wrap:anywhere}
+.principal35 b{color:var(--book)}
+#app .principal35 .bar35{display:block;margin-bottom:0}
+#app .principal35 .row35{gap:4px 12px}
+#app .principal35:hover b{text-decoration:underline}
+@media(max-width:760px){
+  html[data-skin] #app .overview-dashboard-title .hint{max-width:none;width:100%;font-size:11px}
+  html[data-skin] #app .debt-panel .position-page-head{display:grid;grid-template-columns:1fr;gap:8px;padding:10px 0 14px}
+  html[data-skin] #app .debt-panel .position-summary-strip strong{font:600 15px/1.35 var(--font-sans);overflow-wrap:anywhere}
+  #app .reserve35{display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding:9px;gap:8px}
+  #app .reserve35 label,#app .reserve35 small{grid-column:1/-1}
+  #app .reserve35 .form-input{width:100%;min-width:0}
+  #app .principal35{font-size:12px}
+  #app .milestone35 strong{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -5067,6 +5332,87 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
       <button v-if="!serverAccount.loading" type="button" class="btn btn-ghost" style="margin-top:8px" @click="continueAsGuest">先不登录，在这台设备上使用</button>
     </div>
   </div>
+  <dialog ref="financeDialog" class="dialog35" :class="{report35:sheet==='report'}" @cancel.prevent="closeSheet" @click.self="closeSheet" :aria-label="sheet==='report'?'财务报告':'个性化'">
+    <div class="paper35" v-if="sheet==='report'&&statement">
+      <header class="tools35 row35">
+        <div class="range32" role="group" aria-label="报告类型">
+          <button :aria-pressed="!annual" @click="annual=false">月报</button>
+          <button :aria-pressed="annual" @click="annual=true">年报</button>
+        </div>
+        <div class="period35">
+          <button aria-label="上一期" @click="shiftPeriod(-1)">‹</button>
+          <input v-if="!annual" type="month" aria-label="报告月份" :max="debtToday.slice(0,7)" :value="reportMonth" @change="setPeriod($event.target.value);$event.target.value=reportMonth">
+          <b v-else>{{ reportKey }} 年</b>
+          <button aria-label="下一期" @click="shiftPeriod(1)" :disabled="reportKey>=debtToday.slice(0,annual?4:7)">›</button>
+        </div>
+        <button class="link35" @click="printStatement" :disabled="showcaseMode">{{ showcaseMode?'金额已隐藏':'打印 / 保存 PDF' }}</button>
+        <button class="close35" aria-label="关闭" @click="closeSheet">×</button>
+      </header>
+      <article class="statement35">
+        <div class="mast35">
+          <div class="row35"><b>投记　/　个人财务{{ annual?'年报':'月报' }}</b><span>{{ reportKey.replace('-',' . ') }}</span></div>
+          <div class="statement-figure">
+            <div><small>{{ showDebt?'账面净额':'投资现值' }} · 人民币{{ statement.estimated?' · 含估算':'' }}</small>
+              <strong>{{ statement.closing===null?'—':fmt(statement.closing) }}</strong>
+              <small>{{ statement.asOf?'快照日期 '+statement.asOf:'本期暂无资产快照' }}</small></div>
+            <div><small>{{ statement.partial?'可比区间变化':'本期变化' }}</small><b>{{ statement.change===null?'—':signedAmount(statement.change) }}</b></div>
+          </div>
+        </div>
+        <h3>资产变化</h3>
+        <div class="facts35">
+          <div><small>投资资产变化</small><strong>{{ statement.assets===null?'—':signedAmount(statement.assets) }}</strong></div>
+          <div v-if="showDebt"><small>负债本金减少</small><strong>{{ statement.reduction===null?'—':signedAmount(statement.reduction) }}</strong></div>
+          <div><small>投资盈亏{{ statement.estimated?'（估算）':'' }}</small><strong>{{ statement.profit===null?'—':signedAmount(statement.profit) }}</strong></div>
+        </div>
+        <p class="note35">{{ statement.from?(statement.partial?'仅覆盖 ':'对比 ')+statement.from+' 至 '+statement.asOf+'。投资盈亏已扣除这段时间的净投入。':'可比快照不足，资产变化和盈亏暂不计算。' }}</p>
+        <div class="row35"><h3>资金进出</h3><small>{{ statement.start }} 至 {{ statement.end }}</small></div>
+        <div class="facts35">
+          <div><small>累计投入</small><strong>{{ fmt(statement.invested) }}</strong></div>
+          <div><small>累计取出</small><strong>{{ fmt(statement.withdrawn) }}</strong></div>
+          <div><small>净投入</small><strong>{{ fmt(statement.net) }}</strong></div>
+        </div>
+        <template v-if="showDebt">
+          <h3>还款与目标</h3>
+          <div class="facts35">
+            <div><small>已还本金</small><strong>{{ fmt(statement.paid) }}</strong></div>
+            <div><small>已付利息</small><strong>{{ fmt(statement.interest) }}</strong></div>
+            <div><small>{{ statement.target.label }}还本目标</small><strong>{{ statement.target.goal?fmt(statement.target.goal):'未设置' }}</strong></div>
+          </div>
+          <template v-if="statement.target.goal">
+            <div class="bar35" v-if="!showcaseMode"><i :style="{width:Math.min(100,statement.target.percent)+'%'}"></i></div>
+            <div class="row35"><small>按当前还本计划 · {{ fmtPct(statement.target.percent) }}</small><b>{{ statement.target.left?'还差 '+fmt(statement.target.left):'目标已达成' }}</b></div>
+          </template>
+        </template>
+        <footer>投记　·　{{ statement.count }} 天有快照　·　仅统计账本已记录的数据</footer>
+      </article>
+    </div>
+    <div class="paper35" v-else-if="sheet==='layout'">
+      <header class="tools35 row35"><h3>个性化</h3><button class="close35" aria-label="关闭" @click="closeSheet">×</button></header>
+      <div class="config35">
+        <div class="row35"><h3>首页模块</h3><button class="link35" @click="resetModules">恢复默认顺序与显示</button></div>
+        <p class="note35">总览金额和最近待还固定在顶部。没有数据的模块会按需显示。</p>
+        <div class="module35" v-for="(key,i) in layout.order" :key="key">
+          <label><input type="checkbox" :checked="!layout.hidden.includes(key)" @change="layout.hidden=$event.target.checked?layout.hidden.filter(k=>k!==key):[...layout.hidden,key];saveLayout()">{{ modules35[key] }}</label>
+          <button :disabled="!i" :aria-label="'上移'+modules35[key]" @click="moveModule(i,-1)">↑</button>
+          <button :disabled="i===layout.order.length-1" :aria-label="'下移'+modules35[key]" @click="moveModule(i,1)">↓</button>
+        </div>
+        <div class="row35 pref35"><b>桌面布局</b><div class="range32">
+          <button :aria-pressed="!layout.compact" @click="layout.compact=false;saveLayout()">舒适</button>
+          <button :aria-pressed="layout.compact" @click="layout.compact=true;saveLayout()">紧凑</button>
+        </div></div>
+        <label class="row35 pref35">打开账本或切到后台时隐藏金额<input type="checkbox" v-model="layout.autoMask" @change="saveLayout"></label>
+        <template v-if="accountRows.length">
+          <div class="row35 pref35"><b>账户标识</b><select aria-label="选择账户" v-model="selectedMark" class="form-input"><option value="">选择账户</option><option v-for="a in accountRows" :key="a.name">{{ a.name }}</option></select></div>
+          <div v-if="selectedMark" class="marks35">
+            <div><button v-for="(color,i) in markColors" :key="color" :aria-label="'色号 '+(i+1)" :style="{background:color,color:'white'}" :aria-pressed="marked?.bg===color" @click="setMark('bg',color)">{{ marked?.bg===color?'✓':'' }}</button></div>
+            <div><button v-for="icon in markIcons" :key="icon" :aria-pressed="marked?.text===icon" @click="setMark('text',icon)">{{ icon }}</button></div>
+            <button class="link35" @click="setMark()">恢复默认标识</button>
+          </div>
+        </template>
+        <p class="note35">外观偏好即时保存在本设备的当前账本中。</p>
+      </div>
+    </div>
+  </dialog>
   <!-- Toast -->
   <div v-if="pageDragging" class="page-drop-hint" aria-hidden="true"><span>松开，识别这张截图</span></div>
   <div v-if="toast.show" :class="['toast',toast.type,{'has-action':toast.action}]" role="status">{{ toast.message }}<button v-if="toast.action" type="button" class="toast-action" @click="runToastAction">{{ toast.action.label }}</button></div>
@@ -5147,6 +5493,12 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
           {{ showcaseMode?'显示金额':'隐藏金额' }}
         </button>
+        <button class="btn btn-sm btn-ghost report-open" @click="openSheet('report')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 16v-4m3 4v-6m3 6v-3"/></svg>财务报告</button>
+        <button class="btn btn-sm btn-ghost" @click="openSheet('layout')" aria-label="个性化" title="个性化">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+        <button class="btn btn-sm btn-ghost focus35" @click="toggleFocus" :aria-pressed="immersive" :aria-label="immersive?'退出沉浸':'沉浸全屏'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path :d="immersive?'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'"/></svg></button>
         <input ref="xlsxFile" type="file" accept=".xlsx,.xls,.csv" hidden @change="importExcel">
         <input ref="jsonFile" type="file" accept=".json" hidden @change="importJSON">
       </div>
@@ -5162,7 +5514,12 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
           <p class="wealth-label">{{ hasLoan?(hasInvestment?'账面净额':'待还本金'):'投资现值' }} <span>· 人民币</span>
             <span v-if="estimatedValue">（估算）</span>
           </p>
-          <div class="overview-balance-value privacy-number">{{ fmt(hasLoan?(hasInvestment?bookBalance:debtSummary.remaining):homeValue) }}</div>
+          <div class="overview-balance-value privacy-number" v-shift="moneyParts.join('.')">{{ moneyParts[0] }}<small v-if="moneyParts[1]">.{{ moneyParts[1] }}</small></div>
+          <p class="monthly-change" v-if="changeFromLastMonth">
+            较 {{ changeFromLastMonth.day }}<b class="privacy-number">{{ signedAmount(hasInvestment?changeFromLastMonth.net:changeFromLastMonth.principal) }}</b>
+            <span v-if="changeFromLastMonth.estimated&&hasInvestment">含估算</span>
+          </p>
+          <p class="monthly-change" v-else>上月暂无快照 · 按日记录</p>
           <div class="wealth-metrics">
             <div v-if="hasInvestment&&hasLoan"><span>{{ useHoldingsValue?'持仓市值':'投资现值' }}</span><strong class="privacy-number">{{ fmt(homeValue) }}</strong></div>
             <div v-if="hasLoan"><span>{{ hasInvestment?'借款本金余额':'待付利息' }}</span><strong class="privacy-number">{{ fmt(hasInvestment?debtSummary.remaining:debtSummary.remainingInterest) }}</strong></div>
@@ -5170,7 +5527,7 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
               <div><span>累计投入</span><strong class="privacy-number">{{ fmt(totalIn) }}</strong></div>
               <div><span>累计取出</span><strong class="privacy-number">{{ fmt(totalOut) }}</strong></div>
             </template>
-            <div v-if="hasInvestment&&entries.length"><span>投资盈亏</span><strong :class="['privacy-number',homeProfit>=0?'text-gain':'text-loss']">{{ (homeProfit>=0?'+':'−')+fmt(Math.abs(homeProfit)) }}</strong></div>
+            <div v-if="hasInvestment&&entries.length"><span>{{ estimatedValue?'估算盈亏':'投资盈亏' }}</span><strong :class="['privacy-number',homeProfit>=0?'text-gain':'text-loss']">{{ (homeProfit>=0?'+':'−')+fmt(Math.abs(homeProfit)) }}</strong></div>
             <div v-if="!hasInvestment"><span>待还本息</span><strong class="privacy-number">{{ fmt(debtSummary.totalOwed) }}</strong></div>
           </div>
           <details class="wealth-basis" v-if="hasInvestment">
@@ -5184,22 +5541,44 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
               <button class="text-command" @click="openBalance(accountRows.find(row=>row.name===accountSummary.unvalued[0]))">更新现值 →</button>
             </template>
           </p>
+          <button class="principal35" v-if="hasLoan&&monthly35.goal" @click="setActiveTab('debts')">
+            <span class="row35"><span>本月已还本金 <b>{{ fmt(monthly35.paid) }}</b> / {{ fmt(monthly35.goal) }}</span>
+              <b>{{ monthly35.minimum?'保底差 '+fmt(monthly35.minimum):monthly35.left?(monthly35.floor?'冲刺差 ':'目标差 ')+fmt(monthly35.left):'目标已达成' }} →</b></span>
+            <span class="bar35" v-if="!showcaseMode"><i :style="{width:Math.min(100,monthly35.percent)+'%'}"></i><em v-if="monthly35.floor&&monthly35.floor<monthly35.goal" :style="{left:(100*monthly35.floor/monthly35.goal)+'%'}"></em></span>
+          </button>
         </template>
       </section>
-      <button type="button" class="due-sheet" v-if="dueMonth" @click="setActiveTab('debts')">
-        <span class="due-head"><strong>{{ dueMonth.title }}</strong><span>还款日程 →</span></span>
-        <strong class="due-total privacy-number">{{ fmt(dueMonth.amount) }}</strong>
-        <span class="due-event" :class="{maturity:d.maturity}" v-for="d in dueMonth.days" :key="d.date">
-          <span>{{ d.date.slice(5).replace('-',' / ') }}</span>
-          <span>{{ d.overdue?'已逾期 · ':'' }}{{ d.count>1?d.count+' 笔合计':d.maturity?(d.interest?'到期还本付息':'到期还本'):'付息' }}</span>
-          <b class="privacy-number">{{ fmt(d.amount) }}</b>
-        </span>
-        <small v-if="dueMonth.more">另有 {{ dueMonth.more }} 个还款日，查看全部 →</small>
-      </button>
+      <section class="due-sheet" v-if="hasLoan" aria-label="待还安排">
+        <div class="due-head">
+          <div class="range32" role="group" aria-label="待还时间">
+            <button v-for="n in [0,30,90]" :key="n" :aria-pressed="dueDays===n" @click="dueDays=n">{{ n?n+' 天':'最近' }}</button>
+          </div>
+          <button class="schedule-link" @click="setActiveTab('debts')">还款日程 →</button>
+        </div>
+        <button class="plan-body" @click="setActiveTab('debts')">
+          <template v-if="planView">
+            <span class="plan-sum"><span>{{ planView.title }}</span><strong class="due-total privacy-number">{{ fmt(planView.amount) }}</strong></span>
+            <span v-if="planView.overdue" class="due-late">另有逾期 {{ fmt(planView.overdue) }} 元</span>
+            <span class="due-event" :class="{maturity:d.maturity}" v-for="d in planView.days" :key="d.date">
+              <span>{{ d.date.slice(5).replace('-',' / ') }}</span>
+              <span>{{ d.overdue?'已逾期 · ':'' }}{{ d.count>1?d.count+' 笔合计':d.maturity?(d.interest?'到期还本付息':'到期还本'):'付息' }}</span>
+              <b class="privacy-number">{{ fmt(d.amount) }}</b>
+            </span>
+            <small v-if="planView.more">另有 {{ planView.more }} 个还款日，查看全部 →</small>
+            <small v-if="!planView.days.length">这段时间暂无待还款项</small>
+          </template>
+          <span v-else>暂无待还日程，查看借款 →</span>
+        </button>
+        <button v-if="nearest" class="nearest35" :style="{'--loan':loanColors.get(nearest.id)}" @click="setActiveTab('debts')">
+          <span><b>{{ nearest.name }}</b> · {{ dueLabel(nearest.daysToMaturity) }}</span>
+          <span>{{ nearest.maturityDate }} 还本 <b>{{ fmt(nearest.remaining) }}</b></span>
+          <span>到期备款缺口 <b>{{ fmt(nearest.gap) }}</b> →</span>
+        </button>
+      </section>
     </div>
-    <div class="home-board" :class="{'is-compact':!entries.length&&capitalCurve.length<=1}">
-      <div class="home-col" v-if="entries.length||capitalCurve.length>1">
-      <div class="overview-wealth home-now" v-if="entries.length">
+    <div class="home-board" :class="{'custom35':customGrid,'is-compact':!chartChoices.length}">
+      <div class="home-col" v-if="chartChoices.length">
+      <div class="overview-wealth home-now" :style="blockStyle('now')" v-if="entries.length">
         <div class="home-hero">
           <h2>月度投入与取出</h2>
           <section class="year-leaf" aria-label="按月查看明细">
@@ -5216,36 +5595,73 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
           </section>
         </div>
       </div>
-      <div class="overview-wealth home-curve" v-if="capitalCurve.length>1">
+      <section class="overview-wealth home-curve" :style="blockStyle('curve')" v-if="chartChoices.length">
         <div class="capital-curve-head">
-          <span>资金进出走势</span>
+          <div class="curve-modes" role="group" aria-label="走势指标">
+            <button v-for="c in chartChoices" :key="c.key" :aria-pressed="chartMode===c.key" @click="wealthMode=c.key">{{ c.label }}</button>
+          </div>
           <div class="capital-range" role="group" aria-label="时间范围">
             <button v-for="r in CAPITAL_RANGES" :key="r.key" :class="{active:capitalRange===r.key}"
               @click="setCapitalRange(r.key)" :aria-pressed="capitalRange===r.key">{{ r.label }}</button>
           </div>
         </div>
-        <p class="capital-delta" v-if="capitalWindowDelta">
-          {{ capitalWindowDelta.label }}<b>投入 <span class="privacy-number">+{{ fmt(capitalWindowDelta.in) }}</span></b><b>取出 <span class="privacy-number">+{{ fmt(capitalWindowDelta.out) }}</span></b>
+        <p class="capital-delta" v-if="chartMode==='flows'">
+          <b>累计投入 <span class="privacy-number">{{ fmt(totalIn) }}</span></b>
+          <b>累计取出 <span class="privacy-number">{{ fmt(totalOut) }}</span></b>
         </p>
+        <p class="capital-delta" v-else>{{ chartSummary }}</p>
         <div class="capital-curve">
-          <canvas ref="capitalChart"></canvas>
+          <canvas ref="capitalChart" role="img" :aria-label="chartMode==='flows'?'累计投入与取出':'按日期记录的余额'"></canvas>
         </div>
-      </div>
+        <p class="chart-foot" v-if="chartMode!=='flows'">打开账本时按日记录，缺失日期留空</p>
+        <p class="chart-foot" v-else-if="capitalWindowDelta">{{ capitalWindowDelta.label }}投入 {{ fmt(capitalWindowDelta.in) }}　取出 {{ fmt(capitalWindowDelta.out) }}</p>
+      </section>
+      <section class="overview-module wealth-ledger" :style="blockStyle('ledger')" v-if="hasInvestment||showDebt">
+        <header>资产与负债 <small>人民币 · 已记录</small></header>
+        <div class="metric-list">
+          <div v-if="hasInvestment"><span>累计投入</span><strong class="privacy-number">{{ fmt(totalIn) }}</strong></div>
+          <div v-if="hasInvestment"><span>累计取出</span><strong class="privacy-number">{{ fmt(totalOut) }}</strong></div>
+          <div v-if="hasInvestment"><span>净投入</span><strong class="privacy-number">{{ fmt(netInvested) }}</strong></div>
+          <div v-if="showDebt"><span>已还本金</span><strong class="privacy-number">{{ fmt(debtSummary.repaidPrincipal) }}</strong></div>
+          <div v-if="showDebt"><span>累计已付利息</span><strong class="privacy-number">{{ fmt(debtSummary.paidInterest) }}</strong></div>
+          <div v-if="showDebt"><span>本金余额较上月</span><strong class="privacy-number">{{ changeFromLastMonth?signedAmount(changeFromLastMonth.principal):'—' }}</strong></div>
+        </div>
+        <small v-if="showDebt">{{ changeFromLastMonth?'与 '+changeFromLastMonth.day+' 的快照比较':'上月暂无快照' }} · 待付利息 {{ fmt(debtSummary.remainingInterest) }}</small>
+      </section>
       </div>
       <div class="home-col">
-      <aside class="overview-allocation home-accounts">
+      <aside class="overview-allocation home-accounts" :style="blockStyle('accounts')">
         <div class="overview-allocation-head">
-          <div><h2>投资账户</h2></div>
-          <span>{{ accountRows.length }} 个</span>
+          <h2>资产配置</h2>
+          <div class="range32" role="group" aria-label="资产配置">
+            <button :aria-pressed="allocationMode==='accounts'" @click="allocationMode='accounts'">账户</button>
+            <button :aria-pressed="allocationMode==='classes'" @click="allocationMode='classes'">类别</button>
+          </div>
         </div>
+        <div v-if="allocationMode==='classes'">
+          <p class="class-note">{{ useHoldingsValue?'按持仓市值归类，缺报价时按成本估算':'按账户流水类别归类，多类别归入混合账户' }}</p>
+          <div class="account-strip" v-if="!showcaseMode&&classAllocation.length" aria-hidden="true">
+            <i v-for="row in classAllocation" :key="row.label" :style="{width:row.pct+'%',background:row.color}"></i>
+          </div>
+          <div class="mix-line" v-for="row in classAllocation" :key="row.label">
+            <i class="mix-key" :style="{background:row.color}"></i>
+            <strong>{{ row.label }}</strong><span>{{ fmtPct(row.pct) }}</span>
+            <b class="privacy-number">{{ fmt(row.value) }}</b>
+          </div>
+          <p v-if="!classAllocation.length" class="class-note">暂无可计算占比的资产</p>
+        </div>
+        <template v-else>
         <div v-if="accountMix.length" class="account-strip" aria-hidden="true">
           <i v-for="item in accountMix" :key="item.name" :style="{width:item.percent+'%',background:item.color}"></i>
         </div>
         <div v-if="accountRows.length" class="home-account-list">
           <div v-for="(row,i) in accountRows" :key="row.name" class="home-account">
-            <span v-if="accountMix[i]" class="mix-key" :style="{background:accountMix[i].color}"></span>
+            <span class="brand32" aria-hidden="true" :style="{'--brand':accountBadge(row.name).bg,color:accountBadge(row.name).ink}">
+              <svg v-if="accountBadge(row.name).shape" viewBox="0 0 24 24" fill-rule="evenodd"><path :d="accountBadge(row.name).shape"/></svg>
+              <template v-else>{{ accountBadge(row.name).text }}</template>
+            </span>
             <div class="home-account-main">
-              <strong>{{ row.name }}</strong>
+              <strong><i v-if="accountMix[i]" class="mix-key" :style="{display:'inline-block',background:accountMix[i].color,marginRight:'5px'}"></i>{{ row.name }}</strong>
               <small v-if="row.valued" :class="{stale:row.staleDays>30}">{{ row.staleDays===0?'今天更新':row.staleDays+' 天前更新' }}</small>
               <small v-else>本金 <span class="privacy-number">{{ fmt(Math.max(row.net,0)) }}</span> · 还没填现值</small>
             </div>
@@ -5262,8 +5678,9 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
           <strong>还没有账户</strong>
           <span>记下第一笔投入后，账户会出现在这里。给它填上「现在值多少」，就能看到赚了还是亏了。</span>
         </div>
+        </template>
       </aside>
-      <section class="overview-module home-month" v-if="entries.length">
+      <section class="overview-module home-month" :style="blockStyle('month')" v-if="entries.length">
         <div class="panel-header">
           <div><h2>这个月</h2></div>
           <button class="text-command" @click="setActiveTab('data')">{{ rules.monthlyCap>0?'改上限':'定个上限' }} <span>→</span></button>
@@ -5277,7 +5694,7 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
           <p v-else class="funding-note">给自己定一个每月投入上限，超过时记一笔会先提醒你。</p>
         </div>
       </section>
-      <section class="overview-module home-more" v-if="featureOn.loans||featureOn.positions">
+      <section class="overview-module home-more" :style="blockStyle('more')" v-if="featureOn.loans||featureOn.positions">
         <button v-if="featureOn.loans" type="button" class="overview-row" @click="setActiveTab('debts')">
           <span class="asset-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" v-html="NAV_ICONS.debts"></svg></span>
           <span class="overview-row-main"><strong>借款</strong><small v-if="!openLoans.length">还没有登记贷款</small><small v-else-if="debtSummary.nextEvent">{{ debtSummary.nextEvent.date.slice(5).replace('-','/') }} 要付 <span class="privacy-number">{{ fmt(debtSummary.nextEvent.amount) }}</span></small><small v-else>近期没有要付的</small></span>
@@ -5292,8 +5709,7 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
         </button>
       </section>
       </div>
-    </div>
-    <section class="overview-module home-recent" v-if="entries.length">
+    <section class="overview-module home-recent" :style="blockStyle('recent')" v-if="entries.length">
       <div class="panel-header">
         <div><h2>最近记录</h2></div>
         <button class="text-command" @click="setActiveTab('records')">查看全部 <span>→</span></button>
@@ -5306,6 +5722,7 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
         </button>
       </div>
     </section>
+    </div>
   </section>
 
   <!-- ===== POSITIONS ===== -->
@@ -5533,6 +5950,37 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
       <button class="btn btn-primary btn-sm" @click="openLoanForm()">登记第一笔贷款</button>
     </div>
 
+    <section v-if="loanList.length" class="maturity35" aria-label="还款进度和到期时间轴">
+      <div class="row35"><h3>还本进度</h3><button class="link35" @click="openSheet('report')">财务报告 ↗</button></div>
+      <div class="goals35">
+        <div v-for="g in repaymentBars" :key="g.label">
+          <div class="row35"><b>{{ g.label }}</b><span>{{ g.goal?fmtPct(g.percent,1):'未设目标' }}</span></div>
+          <strong>{{ fmt(g.paid) }} <small v-if="g.goal">/ {{ fmt(g.goal) }}</small></strong>
+          <div class="bar35" v-if="!showcaseMode"><i :style="{width:Math.min(100,g.percent)+'%'}"></i><em v-if="g.floor&&g.floor<g.goal" :style="{left:(100*g.floor/g.goal)+'%'}"></em></div>
+          <small>{{ !g.goal?'在还款计划中设定目标':g.minimum?'保底还差 '+fmt(g.minimum):g.left?(g.floor?'保底达成 · 冲刺差 ':'还差 ')+fmt(g.left):g.label==='累计'?'本金已还清':'目标已达成' }}</small>
+        </div>
+      </div>
+      <p class="note35">只统计已记录的本金。年度目标按每月目标 × 12 计算。{{ !showcaseMode&&!debtPlanSettings.monthGoal&&principalPlan.monthGoal?'未设计划时参考每月保底 1,000 元、冲刺 2,000 元。':'' }}</p>
+      <div class="row35 timeline-title"><h3>本金到期时间轴</h3><small>已付息 {{ fmt(debtSummary.paidInterest) }} · 预计待付 {{ fmt(debtSummary.remainingInterest) }}</small></div>
+      <p v-if="!maturities.length" class="note35">所有贷款均已结清</p>
+      <article class="milestone35" v-for="l in maturities" :key="l.id" :style="{'--loan':loanColors.get(l.id)}">
+        <div class="when35"><b>{{ l.maturityDate||'未填到期日' }}</b><small :class="{'urgent35':l.daysToMaturity!=null&&l.daysToMaturity<=30}">{{ dueLabel(l.daysToMaturity) }}</small></div>
+        <div class="line35">
+          <div class="row35"><b>{{ l.name }}</b><span>已还 {{ fmtPct(l.percent) }}</span></div>
+          <div class="bar35" v-if="!showcaseMode"><i :style="{width:l.percent+'%'}"></i></div>
+          <small>剩余本金 {{ fmt(l.remaining) }} · 预计待付息 {{ fmt(l.remainingInterest) }}</small>
+        </div>
+        <div><small>到期日应付</small><strong>{{ fmt(l.due) }}</strong><small>已备 {{ fmt(l.reserve) }}</small></div>
+        <div><small>备款缺口</small><strong>{{ fmt(l.gap) }}</strong><button v-if="!showcaseMode" class="link35" @click="setReserve(l)">登记备款</button></div>
+        <form v-if="reserveEdit.id===l.id&&!showcaseMode" @submit.prevent="saveReserve" class="reserve35">
+          <label for="reserve-input">这笔贷款已备总额（元）</label>
+          <input class="form-input" type="number" min="0" step="0.01" required id="reserve-input" v-model="reserveEdit.amount" placeholder="0.00">
+          <button class="btn btn-primary btn-sm">保存</button><button type="button" class="link35" @click="reserveEdit.id=''">取消</button>
+          <small v-if="reserveEdit.error" role="alert">{{ reserveEdit.error }}</small>
+        </form>
+      </article>
+      <p class="note35" v-if="maturities.length">缺口按到期当天本息减去这笔贷款已备金额计算。此前的月息另见待付日程。备款仅作标记，同一笔钱请勿重复登记。</p>
+    </section>
     <div v-if="loanList.length" class="debt-workspace">
       <section class="debt-block debt-plan-block" v-if="openLoans.length">
         <header class="debt-block-head">
@@ -5557,10 +6005,6 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
           全靠工资还清每期要 {{ fmt(debtPayday.needPerPayday) }}（含每月利息 {{ fmt(debtPayday.monthlyInterest) }}），你设的 {{ fmt(debtPayday.monthlyPlan) }} 不够 —— 差的部分只能续贷或另找来源，要续贷就提前问银行。
         </p>
         <p class="debt-plan-note" v-else-if="!debtPayday.monthlyPlan">在「还款计划」里填每月能拿出多少，下面会算出到每个到期日还差多少。</p>
-        <div v-if="!showcaseMode&&debtSummary.progressPct!=null" class="pay-progress">
-          已还本金 {{ fmtPct(debtSummary.progressPct,1) }}
-          <progress aria-label="已还本金比例" max="100" :value="debtSummary.progressPct"></progress>
-        </div>
         <p v-if="debtRule" :class="['debt-rule',{'debt-gap':debtRule.left>0}]">规矩：每投入 {{ fmt(debtRule.per) }}，同步还 {{ fmt(debtRule.repay) }}。本月投入 {{ fmt(debtRule.invested) }}，该还 {{ fmt(debtRule.due) }}，已还本金 {{ fmt(debtRule.repaid) }}{{ debtRule.left>0?'，还差 '+fmt(debtRule.left):'，做到了' }}。</p>
         <div class="debt-steps">
           <div class="debt-step-head"><span>到期日</span><span>贷款</span><span>之前的发薪日</span><span>到这天累计要还</span><span>按计划能还</span><span>还差</span></div>
@@ -5584,7 +6028,7 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
         <label v-for="ev in debtSchedule" :key="ev.loanId+ev.kind+ev.date" :class="['debt-event',{paid:ev.paid}]">
           <input type="checkbox" :checked="ev.paid" @change="toggleDebtEvent(ev,$event.target.checked)">
           <span class="debt-event-date">{{ ev.date.slice(5) }}<small>{{ ev.date.slice(0,4) }}</small></span>
-          <span class="debt-event-what"><strong :class="{'debt-gap':ev.overdue}">{{ ev.kind==='interest'?'付息':'到期还本' }}{{ ev.overdue?' · 已逾期 '+ev.overdueDays+' 天':'' }}</strong><small>{{ ev.loanName }}</small></span>
+          <span class="debt-event-what" :style="{'--loan':loanColors.get(ev.loanId)}"><strong :class="{'debt-gap':ev.overdue}">{{ ev.kind==='interest'?'付息':'到期还本' }}{{ ev.overdue?' · 已逾期 '+ev.overdueDays+' 天':'' }}</strong><small>{{ ev.loanName }}</small></span>
           <span class="debt-event-amount privacy-number">{{ fmt(ev.amount) }}</span>
         </label>
       </section>
@@ -5613,7 +6057,7 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
         </header>
         <article v-for="l in debtViews" :key="l.id" :class="['debt-loan',{closed:l.closed}]">
           <div class="debt-loan-main" @click="expandedLoanId=expandedLoanId===l.id?'':l.id">
-            <div class="debt-loan-name">
+            <div class="debt-loan-name" :style="{'--loan':loanColors.get(l.id)}">
               <strong>{{ l.name||'未命名贷款' }}</strong>
               <small>{{ l.lender||'—' }} · {{ (REPAY_TYPES.find(o=>o.key===l.repayType)||{}).label||'其他' }} · {{ (l.annualRate*100).toFixed(2) }}%</small>
             </div>
@@ -5977,6 +6421,7 @@ html[data-theme="sky"] #app .wealth-lead{--muted:#405d78}
       </section>
       <section class="me-group">
         <h3>显示</h3>
+        <div class="me-row"><div><strong>个性化</strong><small>首页模块、账户标识与隐私</small></div><button class="btn btn-sm btn-ghost" @click="openSheet('layout')">设置 →</button></div>
         <div class="me-row skin-row">
           <div><strong>外观</strong><small>{{ themeLabel }}</small></div>
           <div class="skin-picker" role="radiogroup" aria-label="外观">
@@ -7072,7 +7517,7 @@ function normalizeDebt(item){
   if(!item||typeof item!=='object'||!item.id)return null
   // balance：某个账户现在值多少（见 js/account-engine.js），和贷款放在同一个集合里一起同步。
   // prefs / note：规矩、功能开关、外观和复盘笔记（见 js/prefs-sync.js），放进来才会跟着账号同步、进备份。
-  if(item.kind!=='loan'&&item.kind!=='plan'&&item.kind!=='balance'&&item.kind!=='prefs'&&item.kind!=='note')return null
+  if(item.kind!=='loan'&&item.kind!=='plan'&&item.kind!=='balance'&&item.kind!=='prefs'&&item.kind!=='note'&&item.kind!=='wealth')return null
   return{...item,id:String(item.id),updatedAt:Number(item.updatedAt)||0}
 }
 function normalizeDebtList(list){return(Array.isArray(list)?list:[]).map(normalizeDebt).filter(Boolean)}
@@ -7732,7 +8177,7 @@ function t(key,params){
 
 createApp({
 setup(){
-  const APP_VERSION='v2026.12.27-3'
+  const APP_VERSION='v2026.12.27-5'
   const entries=ref([])
   const deletedIds=ref({}) // 墓碑：{已删除记录id: 删除时间ms}，用于让删除能跨同步生效
   const deletedPositionIds=ref({})
@@ -7936,7 +8381,11 @@ setup(){
     tab=legacyTabMap[tab]||tab
     if(!activeTabKeys.includes(tab))tab='quick'
     if(tab!=='records')editingEntry.value=null
+    const changed=activeTab.value!==tab
     activeTab.value=tab
+    if(changed&&matchMedia('(prefers-reduced-motion: no-preference)').matches)Vue.nextTick(()=>{
+      document.getElementById(tab)?.animate?.([{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})
+    })
     localStorage.setItem(ACTIVE_TAB_K,tab)
     Vue.nextTick(()=>{
       if(tab==='records'){renderChart()}
@@ -8238,10 +8687,17 @@ setup(){
   }
 
   // Persistence
+  // 自动快照只允许写入当前页面成功读取过且未被其他标签页更新的账本。
+  const loadedLedger=new Map()
+  const ledgerKey=key=>key===SK||key===DEBT_K||key===POS_K
   function readStorageJSON(key,label,fallback){
     const raw=localStorage.getItem(key)
-    if(!raw)return fallback
-    try{return JSON.parse(raw)}
+    if(ledgerKey(key))loadedLedger.delete(key)
+    try{
+      const value=raw===null?fallback:JSON.parse(raw)
+      if(ledgerKey(key)&&(raw===null||Array.isArray(value)))loadedLedger.set(key,raw)
+      return value
+    }
     catch(e){
       console.error(`[投记] ${label}读取失败，已保留原始数据`,e)
       setTimeout(()=>showToast(`${label}读取失败，原始数据未被覆盖，请先导出浏览器数据排查`,'error'),0)
@@ -8249,7 +8705,12 @@ setup(){
     }
   }
   function writeStorageJSON(key,value,label){
-    try{localStorage.setItem(key,JSON.stringify(value));return true}
+    try{
+      const raw=JSON.stringify(value)
+      localStorage.setItem(key,raw)
+      if(ledgerKey(key))loadedLedger.set(key,raw)
+      return true
+    }
     catch(e){
       console.error(`[投记] ${label}保存失败`,e)
       showToast(`${label}保存失败，浏览器空间可能不足，请立即导出备份`,'error')
@@ -8257,6 +8718,8 @@ setup(){
     }
   }
   function load(){
+    readLayout()
+    loadedLedger.clear()
     const storedEntries=readStorageJSON(SK,'账本记录',null)
     if(Array.isArray(storedEntries)){
       entries.value=storedEntries.map(e=>({...e,time:normTime(e.time),assetType:normalizeAssetType(e.assetType),tags:parseTags(e.tags||e.tagText||e['标签'])}))
@@ -8275,7 +8738,7 @@ setup(){
     deletedDebtIds.value=readStorageJSON(DEBT_DEL_K,'借款删除记录',{})||{}
     loadReview()
     loadReviewDayNotes()
-    pullPrefs()
+    if(loadedLedger.has(DEBT_K))pullPrefs()
   }
   function save(){const ok=writeStorageJSON(SK,entries.value,'账本记录');if(ok&&typeof scheduleAutoPush==='function')scheduleAutoPush();return ok}
   function saveDeleted(){writeStorageJSON(DEL_K,deletedIds.value,'删除记录')}
@@ -8421,7 +8884,7 @@ setup(){
   const debtRepayForm=reactive({loanId:'',date:'',principal:'',interest:'',source:'salary',note:''})
   const PLAN_NUMBERS=['monthlyPlan','monthFloor','monthGoal','rulePer','ruleRepay']
   const debtPlanForm=reactive({open:false,paydayDom:20,monthlyPlan:'',monthFloor:'',monthGoal:'',rulePer:'',ruleRepay:''})
-  const debtMonths=computed(()=>Debt.monthlyRepaid(debtViews.value,debtPlanSettings.value,debtToday.value,6))
+  const debtMonths=computed(()=>Debt.monthlyRepaid(debtViews.value,principalPlan.value,debtToday.value,6))
   const debtRule=computed(()=>Debt.repayRule(entries.value,debtViews.value,debtPlanSettings.value,debtToday.value,amountCNY))
   const debtHistoryFilter=reactive({loanId:'',kind:'',range:''})
   const debtHistoryAll=ref(false)
@@ -8524,7 +8987,7 @@ setup(){
   function toggleDebtPlanForm(){
     if(!debtPlanForm.open){
       debtPlanForm.paydayDom=debtPlanSettings.value.paydayDom
-      for(const key of PLAN_NUMBERS)debtPlanForm[key]=debtPlanSettings.value[key]||''
+      for(const key of PLAN_NUMBERS)debtPlanForm[key]=principalPlan.value[key]||''
     }
     debtPlanForm.open=!debtPlanForm.open
   }
@@ -8950,8 +9413,8 @@ setup(){
   const accountMix=computed(()=>{
     const rows=accountRows.value
     if(showcaseMode.value||useHoldingsValue.value||homeValue.value<=0||rows.some(row=>row.assumed<0))return []
-    const palette=[...currentSkin.value.flows,'#dda353','#a78bd0','#6496d1','#c77670']
-    return rows.map((row,i)=>({name:row.name,percent:row.assumed/homeValue.value*100,color:palette[i%palette.length]}))
+    const palette=mixColors.value
+    return rows.map((row,i)=>({name:row.name,percent:row.assumed/homeValue.value*100,color:layout.value.marks.find(m=>m.name===row.name)?.bg||palette[i%palette.length]}))
   })
   // 按日汇总最近待付月份，不受借款页列表显示条数的限制。保留最早及最大的一天。
   const dueMonth=computed(()=>{
@@ -8977,6 +9440,91 @@ setup(){
     const title=(month.slice(0,4)===debtToday.value.slice(0,4)?'':month.slice(0,4)+' 年 ')+Number(month.slice(5))+' 月待还'
     return {title,amount:cents/100,days:days.map(d=>({...d,amount:d.amount/100})),more:all.length-days.length}
   })
+  // 以账户现值或持仓市值的原有口径为准。切换显示偏好不会改写历史本金。
+  const Wealth=window.ToujiWealth
+  const showDebt=computed(()=>featureOn.value.loans&&loanList.value.length>0)
+  const currentObservation=computed(()=>{
+    if(!hasInvestment.value&&!loanList.value.length)return null
+    return Wealth.observation(debtToday.value,homeValue.value,debtSummary.value.remaining,estimatedValue.value)
+  })
+  const wealthHistory=computed(()=>Wealth.history(debts.value,debtToday.value,currentObservation.value))
+  const priorMonth=computed(()=>Wealth.previousMonth(wealthHistory.value,debtToday.value))
+  const changeFromLastMonth=computed(()=>{
+    if(!priorMonth.value||!currentObservation.value)return null
+    const d=priorMonth.value
+    const debt=Math.round(debtSummary.value.remaining*100)-Math.round(d.principal*100)
+    const assets=Math.round(homeValue.value*100)-Math.round(d.assets*100)
+    return {principal:debt/100,net:(assets-(showDebt.value?debt:0))/100,day:d.day,estimated:d.estimated||estimatedValue.value}
+  })
+  const wealthMode=ref('auto')
+  const chartMode=computed(()=>{
+    if(wealthMode.value==='principal'&&showDebt.value)return 'principal'
+    if(!hasInvestment.value&&showDebt.value)return 'principal'
+    if(wealthMode.value==='balance'||capitalCurve.value.length<2)return 'balance'
+    if(wealthMode.value==='auto'&&wealthHistory.value.length>1)return 'balance'
+    return 'flows'
+  })
+  const chartChoices=computed(()=>[
+    ...(hasInvestment.value?[{key:'balance',label:showDebt.value?'账面净额':'投资现值'}]:[]),
+    ...(capitalCurve.value.length>1?[{key:'flows',label:'资金进出'}]:[]),
+    ...(showDebt.value?[{key:'principal',label:'负债本金'}]:[])
+  ])
+  const wealthSeries=computed(()=>{
+    const field=chartMode.value==='principal'?'principal':showDebt.value?'net':'assets'
+    const days=CAPITAL_RANGES.find(r=>r.key===capitalRange.value)?.days
+    return Wealth.series(wealthHistory.value,field,debtToday.value,days)
+  })
+  const observed=computed(()=>wealthSeries.value.filter(p=>p.y!=null))
+  const chartSummary=computed(()=>{
+    const points=observed.value
+    const start=points[0],end=points[points.length-1]
+    if(!end)return '此区间暂无快照'
+    if(points.length===1)return '已记录 1 天，后续打开账本时继续记录'
+    return points.length+' 天有记录'+(points.some(p=>p.estimated)?' · 含估算':'')+'　期间变化 '+signedAmount(end.y-start.y)
+  })
+  const allocationMode=ref('accounts')
+  const classAllocation=computed(()=>Wealth.allocation(accountRows.value,entries.value,holdingAllocation.value,useHoldingsValue.value)
+    .map((row,i)=>({...row,color:mixColors.value[i%mixColors.value.length]})))
+  const mixColors=computed(()=>[...currentSkin.value.flows,'#dda353','#a78bd0','#6496d1','#c77670'])
+  const dueDays=ref(0)
+  const planView=computed(()=>{
+    if(!dueDays.value)return dueMonth.value
+    const plan=Wealth.upcoming(Debt.schedule(debtViews.value,debtToday.value,Infinity),debtToday.value,dueDays.value)
+    return {...plan,title:'未来 '+dueDays.value+' 天待还'}
+  })
+  const moneyParts=computed(()=>{
+    if(showcaseMode.value)return ['••••','']
+    const n=hasLoan.value?(hasInvestment.value?bookBalance.value:debtSummary.value.remaining):homeValue.value
+    return Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}).split('.')
+  })
+  function signedAmount(n){return showcaseMode.value?'••••':(n>0?'+':'')+fmt(n)}
+  function accountBadge(name){
+    const mark=layout.value.marks.find(m=>m.name===name)
+    if(mark)return mark
+    const s=String(name).toLowerCase()
+    return accountBadges.find(b=>b.match.test(s))||{text:Array.from(name)[0],bg:'#495d79'}
+  }
+  const accountBadges=[
+    {match:/欧易|okx|okex/,bg:'#101114',shape:'M3 3h6v6H3zM15 3h6v6h-6zM9 9h6v6H9zM3 15h6v6H3zM15 15h6v6h-6z'},
+    {match:/币安|binance/,bg:'#161a20',ink:'#f4bd23',shape:'M12 1 19 8 16.5 10.5 12 6 7.5 10.5 5 8ZM12 23 5 16 7.5 13.5 12 18 16.5 13.5 19 16ZM3 9l3 3-3 3-3-3ZM21 9l3 3-3 3-3-3ZM12 9l3 3-3 3-3-3Z'},
+    {match:/coinbase/,bg:'#145cff',text:'C'},
+    {match:/bybit/,bg:'#17191e',ink:'#ffb11c',text:'BY'},
+    {match:/bitget/,bg:'#0e222b',ink:'#61f1ff',text:'BG'},
+    {match:/招商证券|招证/,bg:'#bc2635',text:'招证'},
+    {match:/天天基金/,bg:'#ea6227',text:'天天'},
+    {match:/东方财富|东财/,bg:'#ed531d',text:'东财'},
+    {match:/华泰证券|涨乐/,bg:'#204f9e',text:'华泰'},
+    {match:/中信证券/,bg:'#b12631',text:'中信'},
+    {match:/富途/,bg:'#ea7229',text:'富途'},
+    {match:/工商银行|工行|icbc/,bg:'#c52232',shape:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16ZM7 7h10v2h-4v6h4v2H7v-2h4V9H7z'},
+    {match:/中国银行|中行|\bboc\b/,bg:'#ae1f39',shape:'M11 1h2v2a9 9 0 0 1 0 18v2h-2v-2a9 9 0 0 1 0-18zM11 5a7 7 0 0 0 0 14v-3H8V8h3zM13 5v3h3v8h-3v3a7 7 0 0 0 0-14zM10 10v4h4v-4z'},
+    {match:/建设银行|建行|ccb/,bg:'#12569b',text:'建行'},
+    {match:/招商银行|招行|cmb/,bg:'#c02d36',text:'招行'},
+    {match:/支付宝|余额宝/,bg:'#1777ff',text:'支'},
+    {match:/微信|零钱通/,bg:'#109969',text:'微信'},
+    {match:/雪球/,bg:'#1974ca',text:'雪'}
+  ]
+
   const balanceForm=reactive({open:false,pick:false,account:'',value:'',date:'',error:''})
   function openBalance(row){
     Object.assign(balanceForm,{open:true,pick:!row,account:row?.name||'',value:row?.valued?row.value:'',date:debtToday.value,error:''})
@@ -9667,11 +10215,13 @@ setup(){
     const timestamps=[...entries.value,...positions.value,...debts.value.filter(d=>Accounts.isBalance(d)||(featureOn.value.loans&&Debt.isLoan(d)))].map(item=>{
       const numeric=Number(item.updatedAt)
       if(Number.isFinite(numeric)&&numeric>0)return numeric
+      if(typeof item.updatedAt!=='string'||!item.updatedAt.trim())return 0
       const parsed=Date.parse(item.updatedAt)
       return Number.isFinite(parsed)?parsed:0
     }).filter(Boolean)
-    if(!timestamps.length)return'尚无账本更新 · 数据仅保存在当前浏览器'
-    return`账本更新于 ${dayjs(Math.max(...timestamps)).format('YYYY-MM-DD HH:mm')} · ${entries.value.length} 条记录`
+    const summary=[entries.value.length&&entries.value.length+' 条流水',showDebt.value&&loanList.value.length+' 笔借款'].filter(Boolean).join(' · ')
+    if(!timestamps.length)return summary||'尚无账本更新'
+    return`账本更新于 ${dayjs(Math.max(...timestamps)).format('YYYY-MM-DD HH:mm')}${summary?' · '+summary:''}`
   })
   // 持仓价格缓存的 key：股票用 secid，加密用 symbol
   function posKey(p){return p.source==='eastmoney'?p.secid:p.symbol}
@@ -11700,31 +12250,11 @@ setup(){
   // Narrowing the window must not restart the running totals: the right edge
   // has to keep matching the figures printed under the chart. So the full
   // series is computed first and only then sliced.
-  const capitalCurveView=computed(()=>{
-    const range=CAPITAL_RANGES.find(r=>r.key===capitalRange.value)
-    const all=capitalCurve.value
-    if(!range||!range.days||all.length<2)return all
-    const cutoff=Date.now()-range.days*86400000
-    const within=all.filter(p=>new Date(p.day+'T00:00:00').getTime()>=cutoff)
-    if(!within.length)return all
-    const firstIdx=all.length-within.length
-    if(firstIdx===0)return within
-    // Anchor at the cutoff carrying the totals accrued before it. Re-using the
-    // earlier point instead would drag the axis back to whenever it happened,
-    // which is the squashing this control exists to fix.
-    const prior=all[firstIdx-1]
-    const anchorDay=new Date(cutoff).toISOString().slice(0,10)
-    return [{day:anchorDay,cumIn:prior.cumIn,cumOut:prior.cumOut,net:prior.net},...within]
-  })
-
-  // 选了「近半年」「近一年」时，这段时间里投入、取出各多了多少。图上的线仍是从头累计的总数，
-  // 和下面「怎么算的」对得上；这一行把这段时间的变化直接写成数。
+  const flowView=computed(()=>Wealth.flowWindow(capitalCurve.value,debtToday.value,CAPITAL_RANGES.find(r=>r.key===capitalRange.value)?.days))
+  const capitalCurveView=computed(()=>flowView.value.points)
   const capitalWindowDelta=computed(()=>{
     const range=CAPITAL_RANGES.find(r=>r.key===capitalRange.value)
-    const view=capitalCurveView.value
-    if(!range?.days||view.length<2)return null
-    const first=view[0],last=view[view.length-1]
-    return{label:range.label+'：',in:Math.round(last.cumIn-first.cumIn),out:Math.round(last.cumOut-first.cumOut)}
+    return range?.days?{label:range.label+' ',in:flowView.value.in,out:flowView.value.out}:null
   })
 
   const posPieChart=ref(null)
@@ -11740,54 +12270,100 @@ setup(){
   function renderCapitalChart(){
     if(capitalChartInstance){capitalChartInstance.destroy();capitalChartInstance=null}
     if(!capitalChart.value||typeof Chart==='undefined')return
-    const points=capitalCurveView.value
-    if(points.length<2)return
-
-    const dim='#ced6df'
+    const flows=chartMode.value==='flows'
+    const points=flows?capitalCurveView.value:wealthSeries.value
     const [inLine,outLine]=currentSkin.value.lines
-    // 「全部」从 0 画起，看得出总量；选了一段时间就让纵轴贴着这段数据，看得出变化。
-    // 纵轴不从 0 开始时不填色：填满的面积会让人以为是从 0 起的量。
-    const windowed=!!CAPITAL_RANGES.find(r=>r.key===capitalRange.value)?.days
-    // 「全部」从 0 画起，看得出总量；选了一段时间就让纵轴贴着这段数据，看得出变化。
-    // 刻度自己定：图表库只给四五个刻度时会选很大的步长，又退回从 0 开始。
-    // 纵轴不从 0 开始时不填色：填满的面积会让人以为是从 0 起的量。
-    let yScale={beginAtZero:true}
-    if(windowed){
+    const line=chartMode.value==='principal'?outLine:inLine
+    const themeInk='#ced6df'
+    const windowed=flows&&capitalRange.value!=='all'
+    const yScale={beginAtZero:flows}
+    if(windowed&&points.length){
       const values=points.flatMap(p=>[p.cumIn,p.cumOut])
       const lo=Math.min(...values),hi=Math.max(...values)
       const raw=Math.max(hi-lo,1)/5
       const mag=Math.pow(10,Math.floor(Math.log10(raw)))
-      const step=[1,2,5,10].map(k=>k*mag).find(v=>v>=raw)
-      yScale={min:Math.max(0,Math.floor(lo/step)*step),max:Math.ceil(hi/step)*step,stepSize:step}
+      const step=[1,2,5,10].map(k=>k*mag).find(v=>v>=raw)||mag*10
+      yScale.min=Math.max(0,Math.floor(lo/step)*step)
+      yScale.max=Math.max(yScale.min+step,Math.ceil(hi/step)*step)
     }
-
-    capitalChartInstance=new Chart(capitalChart.value,{
-      type:'line',
-      data:{
-        labels:points.map(p=>p.day),
-        datasets:[
-          {label:'累计投入',data:points.map(p=>p.cumIn),borderColor:inLine,backgroundColor:inLine+'21',fill:!windowed,tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2},
-          {label:'累计取出',data:points.map(p=>p.cumOut),borderColor:outLine,backgroundColor:'transparent',tension:0,pointRadius:0,pointHoverRadius:4,borderWidth:2}
-        ]
+    const datasets=flows?[
+      {label:'累计投入',data:points.map(p=>p.cumIn),borderColor:inLine},
+      {label:'累计取出',data:points.map(p=>p.cumOut),borderColor:outLine}
+    ]:[{label:chartChoices.value.find(c=>c.key===chartMode.value)?.label||'余额',data:points,borderColor:line}]
+    const crosshair={
+      id:'ledgerCrosshair',
+      afterDatasetsDraw(chart){
+        const active=chart.tooltip?.getActiveElements()?.[0]
+        if(!active||!chart.tooltip.opacity)return
+        const {ctx,chartArea:{top,bottom,left,right}}=chart
+        const {x,y}=active.element
+        ctx.save()
+        ctx.setLineDash([3,4])
+        ctx.strokeStyle='rgba(255,255,255,.45)'
+        ctx.beginPath()
+        ctx.moveTo(x,top);ctx.lineTo(x,bottom)
+        ctx.moveTo(left,y);ctx.lineTo(right,y)
+        ctx.stroke()
+        ctx.restore()
+      }
+    }
+    const gradient=({chart})=>{
+      const area=chart.chartArea
+      if(!area)return 'transparent'
+      const paint=chart.ctx.createLinearGradient(0,area.top,0,area.bottom)
+      paint.addColorStop(0,line+'50')
+      paint.addColorStop(1,line+'00')
+      return paint
+    }
+    const iso=ms=>new Date(ms).toISOString().slice(0,10)
+    const dateLabel=ms=>iso(ms).slice(5).replace('-','/')
+    const x=flows?{
+      ticks:{maxTicksLimit:narrowScreen()?3:6,autoSkipPadding:12}
+    }:{
+      type:'linear',
+      ...(observed.value.length===1?{min:observed.value[0].x-86400000,max:observed.value[0].x+86400000}:{}),
+      afterBuildTicks(scale){
+        const dates=observed.value
+        const count=Math.min(narrowScreen()?3:6,dates.length)
+        // Keep the first and last label legible even with sparse, clustered observations.
+        const ticks=Array.from({length:count},(_,i)=>({value:dates[Math.round(i*(dates.length-1)/Math.max(count-1,1))].x}))
+        const gap=(scale.max-scale.min)*(capitalRange.value==='all'?78:48)/Math.max(1,scale.width)
+        const chosen=[]
+        for(const tick of ticks){
+          if(!chosen.length||tick===ticks.at(-1)||(tick.value-chosen.at(-1).value>=gap&&ticks.at(-1).value-tick.value>=gap))chosen.push(tick)
+        }
+        scale.ticks=chosen
       },
+      ticks:{callback:value=>capitalRange.value==='all'?iso(value):dateLabel(value)}
+    }
+    Object.assign(x.ticks,{maxRotation:0,color:themeInk,font:{size:11}})
+    x.grid={display:false}
+    x.border={color:'rgba(255,255,255,.15)'}
+    capitalChartInstance=new Chart(capitalChart.value,{
+      type:'line',plugins:[crosshair],
+      data:{labels:flows?points.map(p=>p.day):undefined,datasets:datasets.map((d,i)=>({
+        ...d,spanGaps:false,tension:0,pointHoverRadius:5,pointRadius:flows?(points.length===1?3:0):(observed.value.length>60?1:3),
+        pointBackgroundColor:d.borderColor,pointHitRadius:10,borderWidth:2,fill:i===0&&!windowed?'origin':false,
+        backgroundColor:i===0?gradient:'transparent'
+      }))},
       options:{
-        responsive:true,maintainAspectRatio:false,
-        // No entrance animation: this is a balance, not a reveal.
-        animation:false,
+        responsive:true,maintainAspectRatio:false,animation:false,
         interaction:{mode:'index',intersect:false},
         plugins:{
-          legend:{display:true,position:'bottom',align:'start',labels:{color:dim,boxWidth:8,boxHeight:8,usePointStyle:true,pointStyle:'circle',font:{size:11},padding:14}},
+          legend:{display:false},
           tooltip:{
-            backgroundColor:'rgba(22,24,28,.94)',borderColor:'rgba(255,255,255,.12)',borderWidth:1,
-            titleFont:{size:11},bodyFont:{size:11},
-            titleColor:'#fff',bodyColor:'#fff',padding:10,displayColors:true,
-            callbacks:{label:ctx=>`${ctx.dataset.label}: ${showcaseMode.value?'••••':Number(ctx.raw).toLocaleString('zh-CN',{maximumFractionDigits:0})}`}
+            backgroundColor:'#101621f5',padding:12,cornerRadius:8,borderWidth:1,borderColor:'#ffffff35',
+            usePointStyle:true,boxWidth:7,boxHeight:7,boxPadding:5,
+            callbacks:{
+              title:items=>flows?items[0]?.label:items.length?iso(items[0].parsed.x)+(items[0].raw.estimated?' · 估算':''):'',
+              label:ctx=>ctx.dataset.label+'  '+fmt(ctx.parsed.y)
+            }
           }
         },
-        scales:{
-          x:{ticks:{color:dim,font:{size:11},maxRotation:0,autoSkipPadding:12,maxTicksLimit:narrowScreen()?3:6},grid:{display:false},border:{color:'rgba(255,255,255,.16)'}},
-          y:{min:yScale.min,max:yScale.max,beginAtZero:yScale.beginAtZero,ticks:{stepSize:yScale.stepSize,color:dim,font:{size:11},maxTicksLimit:8,callback:v=>showcaseMode.value?'••••':Number(v).toLocaleString('zh-CN',{notation:'compact'})},grid:{color:'rgba(255,255,255,.1)'},border:{display:false}}
-        }
+        scales:{x,y:{
+          ...yScale,grace:flows?0:'8%',ticks:{maxTicksLimit:5,color:themeInk,font:{size:11},callback:v=>showcaseMode.value?'••••':Number(v).toLocaleString('zh-CN',{notation:'compact',maximumFractionDigits:2})},
+          grid:{color:'rgba(255,255,255,.10)'},border:{display:false}
+        }}
       }
     })
   }
@@ -11888,6 +12464,158 @@ setup(){
     if(_serverDirty)serverAutoSync.schedule(0)
     else serverAutoSync.schedule(250)
   }
+  // 贷款与报表沿用同一份账本，备款只作标记，不产生流水。
+  const finance=window.ToujiFinance
+  const loanHues=['#5081dd','#18a28e','#c58635','#a27ada','#d4667d','#479fb9','#bd704d']
+  const loanColors=computed(()=>new Map(loanList.value.map((l,i)=>[l.id,loanHues[i]||'hsl('+Math.round(i*137.5%360)+' 52% 52%)'])))
+  const maturities=computed(()=>finance.timeline(debtViews.value))
+  const nearest=computed(()=>hasLoan.value?maturities.value[0]:null)
+  const principalPlan=computed(()=>debts.value.some(d=>d.kind==='plan')?debtPlanSettings.value:{monthFloor:1000,monthGoal:2000})
+  const repaymentBars=computed(()=>finance.goals(debtViews.value,principalPlan.value,debtToday.value))
+  const monthly35=computed(()=>repaymentBars.value[0])
+  const reserveEdit=reactive({id:'',amount:'',error:''})
+  function setReserve(l){
+    Object.assign(reserveEdit,{id:l.id,amount:l.reserve||'',error:''})
+    Vue.nextTick(()=>document.getElementById('reserve-input')?.focus())
+  }
+  function saveReserve(){
+    const loan=loanList.value.find(l=>l.id===reserveEdit.id)
+    const value=Number(reserveEdit.amount)
+    if(!loan||showcaseMode.value)return
+    if(!Number.isFinite(value)||value<0||!Number.isSafeInteger(Math.round(value*100))){
+      reserveEdit.error='请填写有效的非负金额'
+      return
+    }
+    upsertDebt({...loan,reserve:Math.round(value*100)/100})
+    reserveEdit.id=''
+    showToast('备款已更新，未计入还款','success')
+  }
+  function dueLabel(n){
+    return n==null?'日期待补充':n<0?'已逾期 '+(-n)+' 天':n===0?'今天到期':'还有 '+n+' 天'
+  }
+  const financeDialog=ref(null),sheet=ref(''),reportMonth=ref(''),annual=ref(false)
+  const reportKey=computed(()=>annual.value?reportMonth.value.slice(0,4):reportMonth.value)
+  const statement=computed(()=>sheet.value==='report'&&reportKey.value?finance.report({
+    key:reportKey.value,today:debtToday.value,history:wealthHistory.value,entries:entries.value,amountCNY,
+    loans:debtViews.value,plan:principalPlan.value,includeDebt:showDebt.value
+  }):null)
+  function setPeriod(value){
+    if(!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value))return
+    reportMonth.value=value>debtToday.value.slice(0,7)?debtToday.value.slice(0,7):value
+  }
+  function shiftPeriod(dir){
+    setPeriod(dayjs(reportMonth.value+'-01').add(dir,annual.value?'year':'month').format('YYYY-MM'))
+  }
+  function openSheet(name){
+    if(name==='report'){reportMonth.value=debtToday.value.slice(0,7);annual.value=false}
+    sheet.value=name
+    Vue.nextTick(()=>{
+      financeDialog.value?.showModal()
+      if(financeDialog.value)financeDialog.value.scrollTop=0
+    })
+  }
+  function closeSheet(){
+    financeDialog.value?.close()
+    sheet.value=''
+  }
+  function printStatement(){
+    if(!showcaseMode.value&&statement.value)window.print()
+  }
+  // 设备偏好按账本隔离，避免把账户别名或布局带到另一位使用者的首页。
+  const modules35={curve:'资产走势',accounts:'资产配置',ledger:'资产与负债',month:'当月投入',now:'月度投入与取出',more:'借款与持仓',recent:'最近记录'}
+  const defaults35=()=>({order:Object.keys(modules35),hidden:[],compact:false,autoMask:false,marks:[]})
+  const layout=ref(defaults35()),selectedMark=ref(''),immersive=ref(false)
+  const markColors=['#3255ae','#167a75','#9555bb','#ba5a24','#b73154','#23485b','#5d7045']
+  const markIcons=['¥','₿','↗','◆','●','金','股','基','储']
+  const marked=computed(()=>layout.value.marks.find(m=>m.name===selectedMark.value))
+  const customGrid=computed(()=>layout.value.hidden.length>0||layout.value.order.join()!==Object.keys(modules35).join())
+  function layoutKey(){return SK+'__display_v35'}
+  function readLayout(){
+    closeSheet()
+    reserveEdit.id=''
+    selectedMark.value=''
+    const prefs=defaults35()
+    try{
+      const raw=JSON.parse(localStorage.getItem(layoutKey())||'{}')
+      const keys=Object.keys(modules35)
+      if(Array.isArray(raw.order))prefs.order=[...new Set([...raw.order.filter(k=>keys.includes(k)),...keys])]
+      if(Array.isArray(raw.hidden))prefs.hidden=raw.hidden.filter(k=>keys.includes(k))
+      if(Array.isArray(raw.marks))prefs.marks=raw.marks.filter(m=>m&&typeof m.name==='string'&&markColors.includes(m.bg)&&markIcons.includes(m.text))
+      prefs.compact=raw.compact===true
+      prefs.autoMask=raw.autoMask===true
+    }catch(e){/* 损坏的外观设置不影响账本读取 */}
+    layout.value=prefs
+    if(prefs.autoMask)showcaseMode.value=true
+  }
+  function saveLayout(){
+    writeStorageJSON(layoutKey(),layout.value,'首页偏好')
+  }
+  function moveModule(i,delta){
+    const list=layout.value.order
+    if(i+delta<0||i+delta>=list.length)return
+    list.splice(i+delta,0,list.splice(i,1)[0])
+    saveLayout()
+  }
+  function resetModules(){
+    layout.value.order=Object.keys(modules35)
+    layout.value.hidden=[]
+    saveLayout()
+  }
+  function blockStyle(key){
+    if(!customGrid.value)return {}
+    return {'--rank35':layout.value.order.indexOf(key),display:layout.value.hidden.includes(key)?'none':undefined}
+  }
+  function setMark(prop,value){
+    const name=selectedMark.value
+    if(!name)return
+    const marks=layout.value.marks.filter(m=>m.name!==name)
+    if(prop)marks.push({name,bg:markColors[0],text:'◆',...marked.value,[prop]:value})
+    layout.value.marks=marks
+    saveLayout()
+  }
+  function protectDisplay(){
+    if(document.hidden&&layout.value.autoMask&&!showcaseMode.value)toggleShowcase()
+  }
+  function leaveFullscreen(){if(!document.fullscreenElement)immersive.value=false}
+  async function toggleFocus(){
+    immersive.value=!immersive.value
+    try{
+      if(immersive.value)await document.documentElement.requestFullscreen?.()
+      else if(document.fullscreenElement)await document.exitFullscreen()
+    }catch(e){/* 不支持全屏时保留应用内沉浸布局 */}
+  }
+  watch(activeTab,()=>{if(immersive.value)toggleFocus()})
+  watch(showcaseMode,on=>{if(on)reserveEdit.id=''})
+  watch(accountReady,ready=>{if(!ready)closeSheet()})
+  onMounted(()=>{
+    document.addEventListener('visibilitychange',protectDisplay)
+    document.addEventListener('fullscreenchange',leaveFullscreen)
+  })
+  onBeforeUnmount(()=>{
+    document.removeEventListener('visibilitychange',protectDisplay)
+    document.removeEventListener('fullscreenchange',leaveFullscreen)
+  })
+  // 数据加载/合并完成后才记录。同一日同一数值不回写，避免同步回环。
+  const captureReady=computed(()=>accountReady.value&&!serverAccount.loading&&!serverAccount.busy&&!serverMigrationOpen.value&&!syncing.value)
+  function captureWealth(){
+    const point=currentObservation.value
+    if(!captureReady.value||!point||!window.ToujiWealth||document.hidden)return
+    if(Wealth.same(debts.value.find(doc=>doc.id===point.id),point))return
+    if(![SK,DEBT_K,POS_K].every(key=>loadedLedger.get(key)===localStorage.getItem(key)))return
+    upsertDebt(point)
+  }
+  watch([currentObservation,captureReady],([point,ready],before,clean)=>{
+    if(!point||!ready)return
+    const timer=setTimeout(captureWealth,400)
+    clean(()=>clearTimeout(timer))
+  },{flush:'post'})
+  function resumeCapture(){
+    if(document.hidden)return
+    debtToday.value=dayjs().format('YYYY-MM-DD')
+    captureWealth()
+  }
+  onMounted(()=>document.addEventListener('visibilitychange',resumeCapture))
+  onBeforeUnmount(()=>document.removeEventListener('visibilitychange',resumeCapture))
   onMounted(async()=>{
     window.addEventListener('dragenter',onWindowDragEnter)
     window.addEventListener('dragleave',onWindowDragLeave)
@@ -11927,9 +12655,9 @@ setup(){
     // Only apply mobile tab class when viewport is mobile (<680px)
     const appEl=document.getElementById('app')
     function updateAppClass(){
-      appEl.className='app tab-'+activeTab.value+(showcaseMode.value?' showcase-mode':'')
+      appEl.className='app tab-'+activeTab.value+(showcaseMode.value?' showcase-mode':'')+(layout.value.compact?' compact35':'')+(immersive.value?' immersive35':'')
     }
-    watch([activeTab,showcaseMode],updateAppClass,{immediate:true})
+    watch([activeTab,showcaseMode,immersive,()=>layout.value.compact],updateAppClass,{immediate:true})
     window.addEventListener('resize',updateAppClass)
     // Render charts after data loads
     Vue.nextTick(()=>{renderChart();renderPosPieChart();renderCapitalChart()})
@@ -11939,7 +12667,7 @@ setup(){
     // Entries can arrive after the first render — server sync resolves well past
     // mount — and the canvas sits behind a v-if until there is data, so this
     // chart needs the same watcher the other two already have.
-    watch([capitalCurveView,capitalRange],()=>Vue.nextTick(renderCapitalChart))
+    watch([capitalCurveView,capitalRange,chartMode,wealthSeries],()=>Vue.nextTick(renderCapitalChart))
     // Only fetch tokens when that panel is actually opened.
     watch(dataView,view=>{ if(view==='access')loadApiTokens() })
     // Rerender charts on language change
@@ -11989,7 +12717,11 @@ setup(){
     serverAutoSync.dispose()
   })
 
-  return{hasInvestment,hasLoan,estimatedValue,bookBalance,dueMonth,accountMix,NAV_ICONS,debtMonths,debtRule,debtHistory,debtHistoryFilter,debtHistoryAll,debtHistoryShown,holdingAllocation,listedEntries,hiddenTradeCount,netWord,netTone,fmtNetIn,flowTitle,flowNote,RECORDS_VIEWS,recordsView,setRecordsView,journalYear,bookYears,activeYear,yearIndex,journalMonths,yearCount,openMonth,c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
+  return{
+    monthly35,financeDialog,sheet,openSheet,closeSheet,reportMonth,annual,statement,reportKey,setPeriod,shiftPeriod,printStatement,
+    layout,modules35,customGrid,blockStyle,saveLayout,resetModules,moveModule,selectedMark,marked,markIcons,markColors,setMark,
+    immersive,toggleFocus,loanColors,maturities,nearest,repaymentBars,principalPlan,debtPlanSettings,debtToday,dueLabel,reserveEdit,setReserve,saveReserve,
+    moneyParts,changeFromLastMonth,showDebt,signedAmount,chartChoices,chartMode,wealthMode,chartSummary,planView,dueDays,classAllocation,allocationMode,accountBadge,hasInvestment,hasLoan,estimatedValue,bookBalance,dueMonth,accountMix,NAV_ICONS,debtMonths,debtRule,debtHistory,debtHistoryFilter,debtHistoryAll,debtHistoryShown,holdingAllocation,listedEntries,hiddenTradeCount,netWord,netTone,fmtNetIn,flowTitle,flowNote,RECORDS_VIEWS,recordsView,setRecordsView,journalYear,bookYears,activeYear,yearIndex,journalMonths,yearCount,openMonth,c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
     APP_VERSION,updateReady,reloadForUpdate,typeLabel,plColors,setPlColors,showAllActions,offeredActions,visibleQuickActions,recentAccounts,recentEntries,quickMoreSummary,showCounterparty,LABEL_ICONS,quickHasAmount,visibleDestinations,monthInvested,accountRows,accountSummary,useHoldingsValue,homeValue,homeProfit,homeROI,balanceForm,openBalance,saveBalance,featureOn,setFeature,mobileTabs,railTabs,navActive,entries,sortedEntries,snapshots,importBatches,period,statTab,activeTab,workspaceTabs,setActiveTab,theme,themeLabel,THEMES,setTheme,showFilters,editingEntry,showSync,dataView,dataViews,showcaseMode,toggleShowcase,trendChart,posPieChart,assetColor,posPieColors,toast,form,filters,rules,syncCfg,syncStatus,syncProvider,serverAccount,serverAccountLabel,orbitAuthRequired,guestMode,continueAsGuest,accountReady,sessionGuardMessage,orbitLoginUrl,serverAdmin,serverRemote,serverLocalSummary,serverRemoteSummary,serverMigrationOpen,serverAutoSyncEnabled,cloudReady,cloudStatusLabel,submitServerAuth,openServerComparison,closeServerMigration,uploadLocalToServer,downloadServerToLocal,mergeServerAccounts,logoutServerAccount,loadServerAdmin,createServerInvitation,copyServerInvitation,toggleServerUser,revokeServerInvitation,formatAdminDate,adminInvitationStatus,reviewNote,reviewSavedAt,reviewChecklist,reviewDayNote,reviewDayNoteSavedAt,reviewView,reviewViews,
     importPreview,importPreviewRows,importMergeRows,importAfterStats,cancelImportPreview,confirmImportMerge,confirmImportOverwrite,
     syncPreview,syncPreviewRows,cancelSyncPreview,confirmSyncMerge,confirmSyncForcePush,syncing,lastSyncedAt,lastChangeAt,
@@ -12010,6 +12742,12 @@ setup(){
     apiTokens,apiTokensLoading,apiTokenName,apiTokenCreating,apiTokenPlain,apiTokenDebts,apiFeedBase,
     loadApiTokens,createApiToken,revokeApiToken,copyApiToken,copyApiCurl,apiTokenTime}
 }
+}).directive('shift',{
+  updated(el,{value,oldValue}){
+    if(value!==oldValue&&!value.includes('•')&&!oldValue?.includes('•')&&el.animate&&matchMedia('(prefers-reduced-motion: no-preference)').matches){
+      el.animate([{transform:'translateY(6px)',opacity:.72},{transform:'translateY(0)',opacity:1}],{duration:235,easing:'ease-out'})
+    }
+  }
 }).mount('#app')
 
 // Trading quotes

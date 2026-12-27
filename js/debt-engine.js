@@ -243,10 +243,6 @@
         view.nextInterestDate = nextUnpaid
         view.nextInterestAmount = periodInterest(nextUnpaid)
         view.monthlyInterest = view.nextInterestAmount
-        // 过了付息日还没勾的那期，默认银行已经扣走 —— 只管「往后还要付多少」。
-        const paidThrough = prevOnDom(dom, nextUnpaid)
-        const from = start && start > paidThrough ? start : paidThrough
-        view.remainingInterest = round2(daily * Math.max(0, daysBetween(from, maturity)))
       }
       // 日程：今天起到到期的每一期付息（含已勾的），再加到期还本。
       let d = nextOnDom(dom, today)
@@ -279,6 +275,10 @@
         amount: remaining, principal: remaining, interest: 0,
         paid: !!maturityMark, repaymentId: maturityMark ? maturityMark.id : null
       })
+    }
+    // 逐期汇总未支付的利息，保留末次付息日到还本日之间的尾息。
+    if (loan.repayType === 'interest_monthly') {
+      view.remainingInterest = round2(view.events.reduce((sum, event) => sum + (event.paid ? 0 : event.interest), 0))
     }
     view.totalOwed = round2(remaining + view.remainingInterest)
     return view

@@ -9,7 +9,7 @@ const MAX_DEBTS = 10000
 // whole thing back. Clients state their version in X-Touji-Schema; the two
 // generations that predate the header are told apart by whether they send
 // debts. Bump this, and list the new fields below, whenever entries gain one.
-export const SYNC_SCHEMA = 5
+export const SYNC_SCHEMA = 6
 const ENTRY_FIELDS_SINCE = {
   2: ['fundSource', 'destination', 'loanId', 'toExchange'],
   3: ['channel', 'counterparty']
@@ -20,7 +20,8 @@ const ENTRY_FIELDS_SINCE = {
 const DEBT_KINDS_SINCE = {
   4: ['balance'],
   // Rules, feature switches, appearance and review notes (js/prefs-sync.js).
-  5: ['prefs', 'note']
+  5: ['prefs', 'note'],
+  6: ['wealth'],
 }
 
 export function clientSchemaOf(declared, snapshot) {
