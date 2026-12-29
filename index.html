@@ -3211,6 +3211,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
 .c2c-row input[type=checkbox]{margin:0;accent-color:var(--accent)}
 .c2c-when strong,.c2c-money strong{display:block;font:800 12px/1.2 'JetBrains Mono',monospace}
 .c2c-when small,.c2c-money small{display:block;margin-top:3px;color:var(--dim);font-size:11px}
+.c2c-row.ask{grid-template-columns:18px 168px 44px minmax(110px,1fr) minmax(100px,150px) minmax(130px,1.1fr)}
+.c2c-when-ask .form-input{width:100%;min-height:30px;padding:4px 6px;font-size:12px}
 .c2c-party{min-height:30px;padding:4px 8px;font-size:12px}
 .c2c-status{color:var(--muted);font-size:12px;line-height:1.5}
 .c2c-status.good{color:var(--accent)}
@@ -3393,6 +3395,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visi
   .c2c-options{grid-template-columns:minmax(0,1fr)}
   .c2c-row{grid-template-columns:18px 62px 44px minmax(0,1fr);gap:6px 8px}
   .c2c-party,.c2c-status{grid-column:2/-1}
+  .c2c-row.ask{grid-template-columns:18px 44px minmax(0,1fr)}.c2c-when-ask{grid-column:2/-1}.c2c-row.ask .ledger-type{grid-column:2}
   .entry-form-shell{padding:17px 14px 18px}
   .entry-trade-target,.entry-trade-execution,.entry-optional-grid,.entry-note-grid{grid-template-columns:1fr}
   .entry-trade-target>.form-group:last-child,
@@ -6164,7 +6167,7 @@ html[data-theme=neon] .period35 input{color-scheme:dark}
             <b>{{ img.name }}</b>
             <small v-if="img.state==='queued'">排队中</small>
             <small v-else-if="img.state==='loading'">正在准备识别组件（第一次要下载约 2 MB）…</small>
-            <small v-else-if="img.state==='reading'">正在识别 {{ img.progress }}%</small>
+            <small v-else-if="img.state==='reading'">{{ img.pass>2?'有几处读得不一样，再核对一遍…':'正在识别 '+img.progress+'%' }}</small>
             <small v-else-if="img.state==='failed'">没能识别，可以改用「复制文字」粘贴</small>
             <small v-else-if="img.count">读到 {{ img.count }} 笔</small>
             <small v-else>没读到订单：要露出日期、单价和数量</small>
@@ -6173,7 +6176,7 @@ html[data-theme=neon] .period35 input{color-scheme:dark}
           <button type="button" class="c2c-shot-remove" :aria-label="'移除 '+img.name" @click="c2cRemoveImage(img)">×</button>
         </li>
       </ul>
-      <button v-if="c2c.rows.length" type="button" class="text-command c2c-raw-toggle" @click="c2c.showText=!c2c.showText">{{ c2c.showText?'收起识别出的原始文字':'看识别出的原始文字（读错的数字可以在里面改）' }}</button>
+      <button v-if="c2c.rows.length" type="button" class="text-command c2c-raw-toggle" @click="c2c.showText=!c2c.showText">{{ c2c.showText?'收起识别出的文字':'看识别出的文字（读错的可以在里面改）' }}</button>
       <textarea v-show="!c2c.rows.length||c2c.showText" class="form-input c2c-text" v-model="c2c.text" rows="4" placeholder="识别出的文字会出现在这里；也可以直接粘贴。读错的数字可以在这里改，下面会跟着变。" @input="c2cParse"></textarea>
       <p v-if="c2c.error" class="c2c-error">{{ c2c.error }}</p>
 
@@ -6185,9 +6188,10 @@ html[data-theme=neon] .period35 input{color-scheme:dark}
         </div>
         <div class="c2c-rows-head"><button type="button" class="text-command" @click="c2cToggleAll">{{ c2cAllOn?'全不选':'全选' }}</button></div>
         <div class="c2c-rows">
-          <div v-for="(row,i) in c2c.rows" :key="i" :class="['c2c-row',{off:!row.on,blocked:row.blocked}]">
+          <div v-for="(row,i) in c2c.rows" :key="i" :class="['c2c-row',{off:!row.on&&!(row.blocked&&!row.order.date),blocked:row.blocked,ask:row.order.issues.includes('date-missing')}]">
             <input type="checkbox" v-model="row.on" :disabled="row.blocked" :aria-label="'导入第 '+(i+1)+' 笔'">
-            <span class="c2c-when"><strong>{{ row.order.date.slice(5) }}</strong><small>{{ row.order.date.slice(0,4) }} · {{ row.order.time }}</small></span>
+            <span v-if="row.order.issues.includes('date-missing')" class="c2c-when c2c-when-ask"><input class="form-input" type="datetime-local" :value="row.order.date?row.order.date+'T'+row.order.time:''" @change="c2cSetMoment(row,$event.target.value)" :aria-label="'第 '+(i+1)+' 笔的日期和时间'"></span>
+            <span v-else class="c2c-when"><strong>{{ row.order.date.slice(5) }}</strong><small>{{ row.order.date.slice(0,4) }} · {{ row.order.time }}</small></span>
             <span :class="['ledger-type','type-'+(row.order.side==='buy'?'in':'out')]">{{ row.order.side==='buy'?'投入':'取出' }}</span>
             <span class="c2c-money"><strong class="privacy-number">{{ fmt(row.order.total) }} CNY</strong><small>{{ fmtUnits(row.order.quantity) }} {{ row.order.coin }} · @ {{ row.order.price }}</small></span>
             <input class="form-input c2c-party" v-model="row.order.counterparty" placeholder="商家名" :disabled="row.blocked" aria-label="交易对手">
@@ -8177,7 +8181,7 @@ function t(key,params){
 
 createApp({
 setup(){
-  const APP_VERSION='v2026.12.27-5'
+  const APP_VERSION='v2026.12.29-1'
   const entries=ref([])
   const deletedIds=ref({}) // 墓碑：{已删除记录id: 删除时间ms}，用于让删除能跨同步生效
   const deletedPositionIds=ref({})
@@ -9004,7 +9008,7 @@ setup(){
   }
   // ===== C2C 订单截图导入 =====
   const TESSERACT_BASE=new URL('vendor/tesseract-6.0.1',location.href).href
-  const c2c=reactive({open:false,showText:false,busy:false,progress:'',text:'',error:'',rows:[],incomplete:0,platform:'',fundSource:'',channel:'',dragging:false,images:[]})
+  const c2c=reactive({open:false,showText:false,busy:false,progress:'',text:'',error:'',rows:[],dates:{},incomplete:0,platform:'',fundSource:'',channel:'',dragging:false,images:[]})
   const isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'')
   let tesseractReady=null
   function loadTesseract(){
@@ -9035,16 +9039,18 @@ setup(){
     // 先在后台把识别组件的脚本拉下来，选好截图时就不用再等这一步。
     loadTesseract().catch(()=>{})
   }
-  function closeC2C(){if(c2c.busy)return;c2c.images.forEach(img=>URL.revokeObjectURL(img.url));c2c.images=[];c2c.open=false;c2c.text='';c2c.rows=[];c2c.error='';c2c.incomplete=0;c2c.dragging=false}
+  function closeC2C(){if(c2c.busy)return;c2c.images.forEach(img=>URL.revokeObjectURL(img.url));c2c.images=[];c2c.open=false;c2c.text='';c2c.rows=[];c2c.dates={};c2c.error='';c2c.incomplete=0;c2c.dragging=false}
   function c2cRelabel(row){
     const o=row.order
-    const fixed=[o.issues.includes('price-corrected')||o.issues.includes('quantity-corrected')?' · 已补上漏掉的小数点，请核对':'',o.issues.includes('date-corrected')?' · 日期是从读错的字里修出来的，请核对':''].join('')
+    const doubt=[['date-corrected','日期'],['price-corrected','单价'],['price-computed','单价'],['quantity-corrected','数量'],['quantity-computed','数量'],['total-corrected','金额'],['total-computed','金额']].filter(([k])=>o.issues.includes(k)).map(([,word])=>word)
+    const fixed=doubt.length?` · ${doubt.join('、')}读得不太清楚，请核对`:''
     row.blocked=true;row.tone='bad'
     if(o.status==='cancelled')row.label='已取消的订单，不导入'
     else if(o.status==='pending')row.label='订单还没完成，不导入'
     else if(o.issues.includes('not-cny'))row.label='不是人民币订单，暂不支持'
     else if(o.coin!=='USDT')row.label='暂只支持 USDT 订单'
     else if(o.issues.includes('mismatch'))row.label='单价 × 数量和金额对不上，可能有数字读错，请在上面的文字里改正'
+    else if(!o.date)row.label='日期没读清，填上就能导入'
     else if(row.kind==='duplicate'){row.label='账本里已经有这笔';row.tone=''}
     else{
       row.blocked=false
@@ -9056,16 +9062,28 @@ setup(){
   }
   function c2cParse(){
     const parsed=window.ToujiC2C.parseOrders(c2c.text)
+    // 手填过的日期，再加一张截图或改了文字之后还在。
+    parsed.orders.forEach(o=>{const at=!o.date&&c2c.dates[c2cOrderKey(o)];if(at)[o.date,o.time]=at.split('T')})
     const matches=window.ToujiC2C.matchOrders(parsed.orders,entries.value,{amountCNY,fxParts:window.ToujiEntry.fxParts})
     c2c.incomplete=parsed.incomplete
     c2c.rows=matches.map(m=>{const row={...m,on:true,asNew:false,blocked:false,label:'',tone:''};c2cRelabel(row);return row})
+  }
+  function c2cOrderKey(o){return [o.side,o.price,o.quantity,o.total].join('|')}
+  // 日期没读清的那笔由用户填上：重新和账本对一次，其他行已经改过的勾选和商家名不动。
+  function c2cSetMoment(row,value){
+    const ok=/^20\d{2}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value||'')
+    c2c.dates[c2cOrderKey(row.order)]=ok?value.slice(0,16):''
+    ;[row.order.date,row.order.time]=ok?value.slice(0,16).split('T'):['','']
+    const match=window.ToujiC2C.matchOrders(c2c.rows.map(r=>r.order),entries.value,{amountCNY,fxParts:window.ToujiEntry.fxParts})[c2c.rows.indexOf(row)]
+    Object.assign(row,{kind:match.kind,entryId:match.entryId,entryDate:match.entryDate,nearDate:match.nearDate,asNew:false,on:true})
+    c2cRelabel(row)
   }
   const c2cSelected=computed(()=>c2c.rows.filter(row=>row.on&&!row.blocked))
   const c2cSummary=computed(()=>{
     const picked=c2cSelected.value
     const enrich=picked.filter(r=>r.kind==='enrich'&&!r.asNew).length
     const parts=[`读到 ${c2c.rows.length} 笔`,`将新增 ${picked.length-enrich} 笔、补全 ${enrich} 笔`]
-    if(c2c.incomplete)parts.push(`另有 ${c2c.incomplete} 笔被截图边缘截断，已跳过`)
+    if(c2c.incomplete)parts.push(`另有 ${c2c.incomplete} 笔没露全（在截图边缘或被底部菜单挡住），已跳过，往下滑一点再截一张就行`)
     return parts.join('，')+'。导入前本机会先存一份快照。'
   })
   // 截图进队列，一张一张识别；识别中途再拖进来的也接着排。每张单独显示进度和读到几笔。
@@ -9075,7 +9093,7 @@ setup(){
     if(!images.length)return false
     if(!c2c.open)openC2C()
     c2c.error=''
-    images.forEach(file=>c2c.images.push({id:++c2cSeq,file,name:file.name&&!/^image\.\w+$/.test(file.name)?file.name:`截图 ${c2cSeq}`,url:URL.createObjectURL(file),state:'queued',progress:0,text:'',count:0}))
+    images.forEach(file=>c2c.images.push({id:++c2cSeq,file,name:file.name&&!/^image\.\w+$/.test(file.name)?file.name:`截图 ${c2cSeq}`,url:URL.createObjectURL(file),state:'queued',progress:0,pass:0,text:'',count:0}))
     c2cRunQueue()
     return true
   }
@@ -9087,12 +9105,15 @@ setup(){
     URL.revokeObjectURL(img.url)
     c2c.images=c2c.images.filter(x=>x!==img)
   }
-  // 识别前先整理截图：小于 2000px 宽的放大（最多 3 倍），转黑白，深色模式先反相。
-  // 在 Mac 上截的手机镜像窗口只有 600 多像素宽，日期那行灰字十几像素高，不放大基本读不出数字。
-  async function c2cPrepare(file){
+  // 同一张截图用不同的大小各读一遍再核对，因为没有一种大小对所有字都合适：
+  // 1000px 宽、保留灰度时整体最准；2000px 宽、转黑白时灰色小字和商家名更清楚，但大号金额容易读错。
+  // 前两遍说法一致就结束，不一致才读第三遍。
+  const C2C_READS=[{width:1000},{width:2000,mono:true},{width:1200}]
+  // 识别前先整理截图：缩放到指定宽度（最多放大 3 倍），去掉颜色，深色模式先反相。
+  async function c2cPrepare(file,{width,mono}=C2C_READS[0]){
     try{
       const bmp=await createImageBitmap(file)
-      const scale=Math.min(3,Math.max(1,2000/bmp.width))
+      const scale=Math.min(3,width/bmp.width)
       const w=Math.round(bmp.width*scale),h=Math.round(bmp.height*scale)
       if(w*h>36e6){bmp.close?.();return file}
       const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
@@ -9105,8 +9126,7 @@ setup(){
       for(let i=0;i<p.length;i+=4){
         let y=.299*p[i]+.587*p[i+1]+.114*p[i+2]
         if(dark)y=255-y
-        const v=y>=200?255:0
-        p[i]=p[i+1]=p[i+2]=v
+        p[i]=p[i+1]=p[i+2]=mono?(y>=200?255:0):y
       }
       g.putImageData(img,0,0)
       return await new Promise(resolve=>canvas.toBlob(blob=>resolve(blob||file),'image/png'))
@@ -9123,14 +9143,22 @@ setup(){
           const Tesseract=await loadTesseract()
           // 同源加载 worker，不用 blob URL：站点的内容安全策略不放行 blob。
           worker=await Tesseract.createWorker('chi_sim',1,{workerPath:TESSERACT_BASE+'/worker.min.js',corePath:TESSERACT_BASE,langPath:TESSERACT_BASE,gzip:true,workerBlobURL:false,
-            logger:m=>{const img=c2c.images.find(x=>x.state==='reading');if(img&&m.status==='recognizing text')img.progress=Math.round((m.progress||0)*100)}})
+            logger:m=>{const img=c2c.images.find(x=>x.state==='reading');if(img&&m.status==='recognizing text')img.progress=Math.max(img.progress,Math.round(((img.pass-1)+(m.progress||0))/2*100))}})
           // 4 = 一栏、字号不一：订单列表左右两边的字（价格和金额）留在同一行，解析器靠这个配对。
           await worker.setParameters({tessedit_pageseg_mode:'4'})
         }
         current.state='reading';current.progress=0
         try{
-          const{data}=await worker.recognize(await c2cPrepare(current.file))
-          current.text=(data.text||'').trim()
+          const texts=[]
+          let result=null
+          for(const way of C2C_READS){
+            current.pass=texts.length+1
+            const{data}=await worker.recognize(await c2cPrepare(current.file,way))
+            texts.push(data.text||'')
+            result=window.ToujiC2C.combineReads(texts)
+            if(texts.length>1&&result.agreed)break
+          }
+          current.text=(result.text||texts[0]).trim()
           current.count=current.text?window.ToujiC2C.parseOrders(current.text).orders.length:0
           current.state='done'
           if(current.text){c2c.text=[c2c.text.trim(),current.text].filter(Boolean).join('\n');c2cParse()}
@@ -12721,7 +12749,7 @@ setup(){
     monthly35,financeDialog,sheet,openSheet,closeSheet,reportMonth,annual,statement,reportKey,setPeriod,shiftPeriod,printStatement,
     layout,modules35,customGrid,blockStyle,saveLayout,resetModules,moveModule,selectedMark,marked,markIcons,markColors,setMark,
     immersive,toggleFocus,loanColors,maturities,nearest,repaymentBars,principalPlan,debtPlanSettings,debtToday,dueLabel,reserveEdit,setReserve,saveReserve,
-    moneyParts,changeFromLastMonth,showDebt,signedAmount,chartChoices,chartMode,wealthMode,chartSummary,planView,dueDays,classAllocation,allocationMode,accountBadge,hasInvestment,hasLoan,estimatedValue,bookBalance,dueMonth,accountMix,NAV_ICONS,debtMonths,debtRule,debtHistory,debtHistoryFilter,debtHistoryAll,debtHistoryShown,holdingAllocation,listedEntries,hiddenTradeCount,netWord,netTone,fmtNetIn,flowTitle,flowNote,RECORDS_VIEWS,recordsView,setRecordsView,journalYear,bookYears,activeYear,yearIndex,journalMonths,yearCount,openMonth,c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
+    moneyParts,changeFromLastMonth,showDebt,signedAmount,chartChoices,chartMode,wealthMode,chartSummary,planView,dueDays,classAllocation,allocationMode,accountBadge,hasInvestment,hasLoan,estimatedValue,bookBalance,dueMonth,accountMix,NAV_ICONS,debtMonths,debtRule,debtHistory,debtHistoryFilter,debtHistoryAll,debtHistoryShown,holdingAllocation,listedEntries,hiddenTradeCount,netWord,netTone,fmtNetIn,flowTitle,flowNote,RECORDS_VIEWS,recordsView,setRecordsView,journalYear,bookYears,activeYear,yearIndex,journalMonths,yearCount,openMonth,c2c,openC2C,closeC2C,c2cParse,c2cRelabel,c2cSelected,c2cSummary,c2cPickImages,c2cApply,c2cDrop,c2cRemoveImage,c2cAllOn,c2cToggleAll,c2cSetMoment,pageDragging,isMac,runToastAction,PAY_CHANNELS,isFxCash,onFxInput,canOfferFx,switchToFx,fxOf,channelLabel,editFxRate,editFxOn,editFxOff,typeTone,typeColor,debts,loanList,debtViews,openLoans,loanOptions,debtSummary,debtSchedule,debtPayday,debtFunding,depositRisk,needsIntent,quickSaveBlocker,FUND_SOURCES,DESTINATIONS,REPAY_TYPES,DEPOSIT_INTENTS,loanName,fundSourceLabel,destinationLabel,debtLoanForm,debtRepayForm,debtPlanForm,expandedLoanId,openLoanForm,saveLoan,deleteLoan,openRepayForm,saveRepayment,removeRepayment,toggleDebtEvent,toggleDebtPlanForm,saveDebtPlanSettings,
     APP_VERSION,updateReady,reloadForUpdate,typeLabel,plColors,setPlColors,showAllActions,offeredActions,visibleQuickActions,recentAccounts,recentEntries,quickMoreSummary,showCounterparty,LABEL_ICONS,quickHasAmount,visibleDestinations,monthInvested,accountRows,accountSummary,useHoldingsValue,homeValue,homeProfit,homeROI,balanceForm,openBalance,saveBalance,featureOn,setFeature,mobileTabs,railTabs,navActive,entries,sortedEntries,snapshots,importBatches,period,statTab,activeTab,workspaceTabs,setActiveTab,theme,themeLabel,THEMES,setTheme,showFilters,editingEntry,showSync,dataView,dataViews,showcaseMode,toggleShowcase,trendChart,posPieChart,assetColor,posPieColors,toast,form,filters,rules,syncCfg,syncStatus,syncProvider,serverAccount,serverAccountLabel,orbitAuthRequired,guestMode,continueAsGuest,accountReady,sessionGuardMessage,orbitLoginUrl,serverAdmin,serverRemote,serverLocalSummary,serverRemoteSummary,serverMigrationOpen,serverAutoSyncEnabled,cloudReady,cloudStatusLabel,submitServerAuth,openServerComparison,closeServerMigration,uploadLocalToServer,downloadServerToLocal,mergeServerAccounts,logoutServerAccount,loadServerAdmin,createServerInvitation,copyServerInvitation,toggleServerUser,revokeServerInvitation,formatAdminDate,adminInvitationStatus,reviewNote,reviewSavedAt,reviewChecklist,reviewDayNote,reviewDayNoteSavedAt,reviewView,reviewViews,
     importPreview,importPreviewRows,importMergeRows,importAfterStats,cancelImportPreview,confirmImportMerge,confirmImportOverwrite,
     syncPreview,syncPreviewRows,cancelSyncPreview,confirmSyncMerge,confirmSyncForcePush,syncing,lastSyncedAt,lastChangeAt,

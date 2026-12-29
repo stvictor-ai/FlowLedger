@@ -158,34 +158,34 @@ test('a colon OCR misreads in the time does not drop the order', () => {
 // 小字截图（比如 Mac 上截的 iPhone 镜像窗口）：日期里的斜杠被认成 7 或 1，「数量」的第二个字认错，
 // 年份个别读错。商家名和数字是虚构的，错法照着真实的识别结果。
 const SMALL_TEXT = `出售 USDT 交易完成 》
-2026712703 19:07
-价格 6.61 CNY 500 CNY
-数虽 75.64 USDT
+2026712703 18:20
+价格 6.4 CNY 640 CNY
+数虽 100 USDT
 虚构商家丙 冻结赔付
 购买 USDT 交易完成 》
-2020/12/03 15:36
-价格 6.69 CNY 500 CNY
-效量 74.73 USDT
+2020/12/03 14:10
+价格 6.5 CNY 520 CNY
+效量 80 USDT
 虚构商家丁 新手友好
 购买 USDT 已取消 》
-2026/12/703 15:34
-价格 6.69 CNY 500 CNY
-数是 74.73 USDT
+2026/12/703 14:05
+价格 6.5 CNY 520 CNY
+数是 80 USDT
 虚构商家戊
 购买 USDT 交易完成 》
-2026/127/01 22:59
-价格 6.63 CNY 500 CNY
-数量 75.41 USDT
+2026/127/01 21:30
+价格 6.6 CNY 330 CNY
+数量 50 USDT
 虚构商家己`
 
 test('small screenshots: slashes read as 7 or 1, a misread 数量 and a wrong year are repaired and flagged', () => {
   const { orders, incomplete } = C2C.parseOrders(SMALL_TEXT)
   assert.equal(incomplete, 0)
   assert.deepEqual(orders.map(o => [o.side, o.date, o.time, o.quantity, o.status]), [
-    ['sell', '2026-12-03', '19:07', 75.64, 'done'],
-    ['buy', '2026-12-03', '15:36', 74.73, 'done'],
-    ['buy', '2026-12-03', '15:34', 74.73, 'cancelled'],
-    ['buy', '2026-12-01', '22:59', 75.41, 'done']
+    ['sell', '2026-12-03', '18:20', 100, 'done'],
+    ['buy', '2026-12-03', '14:10', 80, 'done'],
+    ['buy', '2026-12-03', '14:05', 80, 'cancelled'],
+    ['buy', '2026-12-01', '21:30', 50, 'done']
   ])
   assert.ok(orders[0].issues.includes('date-corrected'))
   assert.ok(orders[1].issues.includes('date-corrected'))
@@ -193,11 +193,77 @@ test('small screenshots: slashes read as 7 or 1, a misread 数量 and a wrong ye
 })
 
 test('a date that could be repaired two ways is left for the owner rather than guessed', () => {
-  // 「111711」去掉不同的 1 和 7 能得出 11-11、11-17、11-71…… 不止一种合法日期，宁可不导。
+  // 「111711」去掉不同的 1 和 7 能得出 11-11、11-17、11-71…… 不止一种合法日期：订单留着，日期空着等人填。
   const { orders, incomplete } = C2C.parseOrders(`购买 USDT 交易完成
 2026111711 09:30
 价格 7 CNY 700 CNY
 数量 100 USDT`)
-  assert.equal(orders.length, 0)
-  assert.equal(incomplete, 1)
+  assert.equal(incomplete, 0)
+  assert.equal(orders[0].date, '')
+  assert.deepEqual(orders[0].issues, ['date-missing'])
+})
+
+test('an extra digit in the year does not drop the order', () => {
+  const { orders } = C2C.parseOrders(`出售 USDT 交易完成
+20206/09/12 12:11
+价格 6.9 CNY 690 CNY
+数量 100 USDT
+购买 USDT 交易完成
+2026/09/10 22:31
+价格 6.85 CNY 800 CNY
+数量 116.79 USDT`)
+  assert.deepEqual(orders.map(o => o.date), ['2026-09-12', '2026-09-10'])
+  assert.deepEqual(orders[0].issues, ['date-corrected'])
+})
+
+test('a thousands comma read as a point never turns 1,500 into 1.5', () => {
+  const read = total => C2C.parseOrders(`购买 USDT 交易完成\n2026/09/12 12:11\n价格 6.76 CNY ${total} CNY\n数量 221.89 USDT`).orders[0]
+  for (const total of ['1,500', '1.500', '1500']) {
+    assert.deepEqual([read(total).price, read(total).total, read(total).issues], [6.76, 1500, []], total)
+  }
+})
+
+test('zeros read as the letter O are settled by price times quantity', () => {
+  const read = total => C2C.parseOrders(`购买 USDT 交易完成\n2026/09/12 12:11\n价格 6.25 CNY ${total} CNY\n数量 80 USDT`).orders[0].total
+  assert.equal(read('5OO'), 500)
+  assert.equal(read('50O0'), 500)
+  assert.equal(read('5O0O'), 500)
+})
+
+test('two reads of one screenshot cover for each other', () => {
+  const order = (date, total, name) => `购买 USDT 交易完成\n${date}\n价格 6.76 CNY ${total}\n数量 221.89 USDT\n${name}`
+  const first = [order('2026/09/12 12:11', 'pp0O CNY', '青山不老88'), order('2026/09/', '1500 CNY', '海上生明月')].join('\n')
+  const second = [order('20 /12 12:11', '1,500 CNY', '青山不老88'), order('2026/09/10 22:31', '1500 CNY', '海上生明月')].join('\n')
+  const { orders, incomplete, text } = C2C.combineReads([first, second])
+  assert.equal(incomplete, 0)
+  assert.deepEqual(orders.map(o => [o.date, o.time, o.total, o.counterparty, o.issues.length]), [
+    ['2026-09-12', '12:11', 1500, '青山不老88', 0], ['2026-09-10', '22:31', 1500, '海上生明月', 0]
+  ])
+  // 写回文本框的文字，再读一遍得到同样的订单。
+  assert.deepEqual(C2C.parseOrders(text).orders.map(o => [o.date, o.time, o.price, o.quantity, o.total, o.counterparty]),
+    orders.map(o => [o.date, o.time, o.price, o.quantity, o.total, o.counterparty]))
+})
+
+test('a heading one read missed does not shift the orders after it', () => {
+  const order = (day, total) => `购买 USDT 交易完成\n2026/09/${day} 10:00\n价格 6.8 CNY ${total} CNY\n数量 ${(total / 6.8).toFixed(2)} USDT\n虚构商家`
+  const all = [order('12', 500), order('11', 600), order('10', 700)]
+  const { orders, agreed } = C2C.combineReads([[all[0], all[2]].join('\n'), all.join('\n')])
+  assert.deepEqual(orders.map(o => [o.date, o.total]), [['2026-09-12', 500], ['2026-09-11', 600], ['2026-09-10', 700]])
+  assert.equal(agreed, false)
+})
+
+test('when the reads disagree about a date, the order is flagged and the flag survives the text box', () => {
+  const order = day => `购买 USDT 交易完成\n2026/09/${day} 10:00\n价格 6.8 CNY 500 CNY\n数量 73.53 USDT\n虚构商家`
+  const { orders, text, agreed } = C2C.combineReads([order('12'), order('17')])
+  assert.equal(agreed, false)
+  assert.ok(orders[0].issues.includes('date-corrected'))
+  assert.ok(C2C.parseOrders(text).orders[0].issues.includes('date-corrected'))
+  assert.deepEqual(C2C.combineReads([order('12'), order('17'), order('12')]).orders[0].issues, [])
+})
+
+test('a merchant name misread differently each time is put together character by character', () => {
+  const order = name => `购买 USDT 交易完成\n2026/09/12 10:00\n价格 6.8 CNY 500 CNY\n数量 73.53 USDT\n${name}`
+  // 第一个字两遍读成「青」；第四个字三遍都不同，听放得最大的第二遍。
+  const { orders } = C2C.combineReads([order('青山不考'), order('責山不老'), order('青山不孝')])
+  assert.equal(orders[0].counterparty, '青山不老')
 })
