@@ -84,3 +84,23 @@ test('the page no longer depends on third-party script hosts', () => {
   assert.ok(fs.existsSync('vendor/xlsx-0.20.3.full.min.js'))
   assert.match(html, /vendor\/xlsx-0\.20\.3\.full\.min\.js/)
 })
+
+test('engines are pre-cached under their release and never from the HTTP cache', async () => {
+  const added = []
+  const listeners = {}
+  vm.runInNewContext(fs.readFileSync('sw.js', 'utf8'), {
+    URL, Promise, console,
+    Request: class { constructor(url, init) { this.url = url; this.cache = init?.cache } },
+    self: { location: { origin: 'https://touji.example.com' }, addEventListener(type, fn) { listeners[type] = fn }, skipWaiting() {} },
+    caches: { async open(name) { return { async match() { return null }, async add(item) { added.push([name, item]) } } } }
+  })
+  let done
+  listeners.install({ waitUntil(promise) { done = promise } })
+  await done
+  const engines = added.filter(([name]) => name !== 'touji-vendor-v1')
+  assert.ok(engines.length >= 11)
+  for (const [name, request] of engines) {
+    assert.equal(request.cache, 'reload')
+    assert.ok(request.url.endsWith(`?v=${name.slice('touji-v'.length)}`), request.url)
+  }
+})

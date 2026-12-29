@@ -1,5 +1,9 @@
-const CACHE_NAME = 'touji-v2026-12-29-1';
+const CACHE_NAME = 'touji-v2026-12-29-2';
 
+// The page asks for its engines as js/x.js?v=<release>, so a page can only ever
+// be paired with the engines of its own release: not with an older copy from
+// the browser's HTTP cache, nor from Cache Storage when the network fails.
+const RELEASE = CACHE_NAME.slice('touji-v'.length);
 const APP_ASSETS = [
   './js/entry-engine.js',
   './js/review-engine.js',
@@ -12,7 +16,7 @@ const APP_ASSETS = [
   './js/position-engine.js',
   './js/prefs-sync.js',
   './js/c2c-import.js'
-];
+].map(path => `${path}?v=${RELEASE}`);
 
 // Third-party libraries, served from this origin under version-stamped names.
 // A file never changes once published, so they are cache-first and live in a
@@ -33,7 +37,7 @@ const VENDOR_ASSETS = [
 self.addEventListener('install', e => {
   e.waitUntil(
     Promise.all([
-      caches.open(CACHE_NAME).then(cache => Promise.allSettled(APP_ASSETS.map(url => cache.add(url)))),
+      caches.open(CACHE_NAME).then(cache => Promise.allSettled(APP_ASSETS.map(url => cache.add(new Request(url, { cache: 'reload' }))))),
       caches.open(VENDOR_CACHE).then(async cache => {
         const missing = [];
         for (const url of VENDOR_ASSETS) if (!(await cache.match(url))) missing.push(url);
@@ -81,7 +85,11 @@ self.addEventListener('fetch', e => {
   if (url.origin === self.location.origin) {
     e.respondWith((async () => {
       try {
-        const res = await fetch(e.request, { cache: 'reload' });
+        // An engine that is not cached yet gets a second try: without it the page is broken.
+        const res = await fetch(e.request, { cache: 'reload' }).catch(async err => {
+          if (!url.searchParams.has('v') || await caches.match(e.request)) throw err;
+          return fetch(e.request, { cache: 'reload' });
+        });
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(e.request, copy));

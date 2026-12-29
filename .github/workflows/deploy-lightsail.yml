@@ -73,9 +73,10 @@ jobs:
       - name: Package static application
         run: |
           set -euo pipefail
+          # Unpacked in this order: engines land before the page that asks for them.
           tar -czf /tmp/flowledger-static.tar.gz \
-            index.html sw.js manifest.json \
-            icon.svg icon-192.png icon-512.png js vendor
+            js vendor manifest.json \
+            icon.svg icon-192.png icon-512.png index.html sw.js
 
       - name: Back up and deploy static files
         run: |

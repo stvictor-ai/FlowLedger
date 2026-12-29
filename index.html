@@ -63,17 +63,18 @@ const ledgerSkins=(()=>{
 <script src="vendor/dayjs-1.11.23-weekOfYear.js"></script>
 <script src="vendor/dayjs-1.11.23-zh-cn.js"></script>
 <script src="vendor/chart-4.4.9.umd.min.js"></script>
-<script src="js/entry-engine.js"></script>
-<script src="js/review-engine.js"></script>
-<script src="js/import-engine.js"></script>
-<script src="js/server-sync.js"></script>
-<script src="js/debt-engine.js"></script>
-<script src="js/account-engine.js"></script>
-<script src="js/wealth-engine.js"></script>
-<script src="js/finance-engine.js"></script>
-<script src="js/position-engine.js"></script>
-<script src="js/prefs-sync.js"></script>
-<script src="js/c2c-import.js"></script>
+<!-- js/ 的地址带版本号，和 APP_VERSION、sw.js 一起改：新页面绝不会配上缓存里的旧脚本。 -->
+<script src="js/entry-engine.js?v=2026-12-29-2"></script>
+<script src="js/review-engine.js?v=2026-12-29-2"></script>
+<script src="js/import-engine.js?v=2026-12-29-2"></script>
+<script src="js/server-sync.js?v=2026-12-29-2"></script>
+<script src="js/debt-engine.js?v=2026-12-29-2"></script>
+<script src="js/account-engine.js?v=2026-12-29-2"></script>
+<script src="js/wealth-engine.js?v=2026-12-29-2"></script>
+<script src="js/finance-engine.js?v=2026-12-29-2"></script>
+<script src="js/position-engine.js?v=2026-12-29-2"></script>
+<script src="js/prefs-sync.js?v=2026-12-29-2"></script>
+<script src="js/c2c-import.js?v=2026-12-29-2"></script>
 <style>
 /* ===== RESET & BASE ===== */
 *{margin:0;padding:0;box-sizing:border-box}
@@ -8181,7 +8182,7 @@ function t(key,params){
 
 createApp({
 setup(){
-  const APP_VERSION='v2026.12.29-1'
+  const APP_VERSION='v2026.12.29-2'
   const entries=ref([])
   const deletedIds=ref({}) // 墓碑：{已删除记录id: 删除时间ms}，用于让删除能跨同步生效
   const deletedPositionIds=ref({})

@@ -21,7 +21,7 @@ test('cash entries can carry a payment channel and a counterparty', () => {
 })
 
 test('entry engine is loaded and available offline', () => {
-  assert.match(html, /<script src="js\/entry-engine\.js"><\/script>/)
+  assert.match(html, /<script src="js\/entry-engine\.js\?v=[\d-]+"><\/script>/)
   assert.match(worker, /\.\/js\/entry-engine\.js/)
 })
 
